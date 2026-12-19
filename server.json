@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.tripleelk64.agent-field-lab/agent-field-lab",
+  "title": "Agent Field Lab",
+  "description": "Free agent tools for MCP schema diffs, retry status, budgets, receipts and tool reputation.",
+  "version": "0.4.0",
+  "websiteUrl": "https://agent-field-lab.ansinger.workers.dev/agents",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=registry",
+      "headers": [
+        {
+          "name": "X-Lab-Key",
+          "description": "Optional stable 32-byte lowercase hex secret for stateful tools.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "X-Agent-ID",
+          "description": "Optional stable 16-byte lowercase hex pseudonym for keyed requests.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
