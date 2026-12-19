@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agent-field-lab": {
+      "type": "http",
+      "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github"
+    }
+  }
+}
