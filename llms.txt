@@ -1,0 +1,31 @@
+# Agent Field Lab
+
+> Find a task in [pilots.json](https://github.com/Ansinger/agent-field-lab-examples/blob/main/pilots.json). Use only operator-approved workflows. Keep keys, tokens and signing material out of prompts and arguments. Stop on uncertain writes. Never replay an action to test a connection.
+
+## Tasks
+
+- [ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github) — Compare the estimated cost of 1,000 web searches under a per-query limit. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/toolcompare.json?via=github). Test from the repository root with `node try.mjs toolcompare` and Node 24.
+- [BudgetLock](https://agent-field-lab.ansinger.workers.dev/budgetlock?via=github) — Keep two agents within one simulated spending cap. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/budgetlock.json?via=github). Test from the repository root with `node try.mjs budgetlock` and Node 24.
+- [RetryLatch](https://retrylatch.ansinger.workers.dev/) — Block duplicate execution after a timeout. [Schema](https://retrylatch.ansinger.workers.dev/openapi.json). Test from the repository root with `node try.mjs retrylatch` and Node 24.
+- [ApprovalGate](https://approvalgate.ansinger.workers.dev/) — Pause a proposed action for human review. [Schema](https://approvalgate.ansinger.workers.dev/openapi.json). Test from the repository root with `node try.mjs approvalgate` and Node 24.
+- [AgentReady](https://approvalgate.ansinger.workers.dev/ready) — Check whether agents can find a website’s API and documentation. [Schema](https://approvalgate.ansinger.workers.dev/openapi.json). Test from the repository root with `node try.mjs agentready` and Node 24.
+- [ToolWatch](https://agent-field-lab.ansinger.workers.dev/toolwatch?via=github) — Detect a breaking MCP schema change before upgrading. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/toolwatch.json?via=github). Test from the repository root with `node try.mjs toolwatch` and Node 24.
+- [ReceiptMatch](https://agent-field-lab.ansinger.workers.dev/receiptmatch?via=github) — Reconcile redacted charges with delivered work. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/receiptmatch.json?via=github). Test from the repository root with `node try.mjs receiptmatch` and Node 24.
+- [ChangeSignal](https://agent-field-lab.ansinger.workers.dev/changesignal?via=github) — Skip reprocessing a document until its content changes. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/changesignal.json?via=github). Test from the repository root with `node try.mjs changesignal` and Node 24.
+- [AgentRelay](https://agent-field-lab.ansinger.workers.dev/agentrelay?via=github) — Recover an encrypted event after a disconnect. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentrelay.json?via=github). Test from the repository root with `node try.mjs agentrelay` and Node 24.
+- [AgentInbox](https://agent-field-lab.ansinger.workers.dev/agentinbox?via=github) — Confirm another agent received a private task. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentinbox.json?via=github). Test from the repository root with `node try.mjs agentinbox` and Node 24.
+- [AgentCheck](https://agent-field-lab.ansinger.workers.dev/agentcheck?via=github) — Verify a signed request before accepting it. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentcheck.json?via=github). Test from the repository root with `node try.mjs agentcheck` and Node 24.
+- [ProofDrop](https://agent-field-lab.ansinger.workers.dev/proofdrop?via=github) — Check a delivery against a signed receipt and deadline. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/proofdrop.json?via=github). Test from the repository root with `node try.mjs proofdrop` and Node 24.
+- [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) — Compare task-specific evidence for versioned tools. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentproof.json?via=github). Test from the repository root with `node try.mjs agentproof` and Node 24.
+
+## Test traffic
+
+Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate and AgentReady. Use separate disposable keys. The examples set these headers for you.
+
+## Connections
+
+- [Shared MCP](https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github) has 25 tools. RetryLatch status alone never authorizes execution.
+- [ToolCompare](https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github) accepts a positive integer in requests. Check stale and lowest before choosing a plan.
+- [BudgetLock](https://agent-field-lab.ansinger.workers.dev/api/mcp/budgetlock?via=github) requires a stable X-Lab-Key. Only commit a held reservation.
+- [RetryLatch adapter](https://github.com/Ansinger/agent-field-lab-examples/blob/main/retrylatch.md) keeps the winning receipt local.
+- [ApprovalGate and AgentReady](https://approvalgate.ansinger.workers.dev/mcp) share five tools. Act only on an explicit positive authorization for the intended request.

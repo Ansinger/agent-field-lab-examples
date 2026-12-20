@@ -1,0 +1,227 @@
+{
+  "runtime": "Node.js 24",
+  "examples": "Run from the repository root with disposable test data. Never replay a real action.",
+  "pilots": [
+    {
+      "id": "toolcompare",
+      "name": "ToolCompare",
+      "task": "Compare the estimated cost of 1,000 web searches under a per-query limit.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/toolcompare.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github",
+        "scope": "dedicated"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs toolcompare",
+      "expected": "A dated estimate with an eligible plan or a null result."
+    },
+    {
+      "id": "budgetlock",
+      "name": "BudgetLock",
+      "task": "Keep two agents within one simulated spending cap.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/budgetlock?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/budgetlock.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp/budgetlock?via=github",
+        "scope": "dedicated"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs budgetlock",
+      "expected": "The first 60 units are held, the second 60 declined and 40 remain after commit."
+    },
+    {
+      "id": "retrylatch",
+      "name": "RetryLatch",
+      "task": "Block duplicate execution after a timeout.",
+      "page": "https://retrylatch.ansinger.workers.dev/",
+      "schema": "https://retrylatch.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "stdio",
+        "command": "node mcp.mjs",
+        "setup": "retrylatch.md"
+      },
+      "testHeaders": {
+        "X-Latch-Source": "test"
+      },
+      "example": "node try.mjs retrylatch",
+      "expected": "The local counter increments once and the duplicate is blocked."
+    },
+    {
+      "id": "approvalgate",
+      "name": "ApprovalGate",
+      "task": "Pause a proposed action for human review.",
+      "page": "https://approvalgate.ansinger.workers.dev/",
+      "schema": "https://approvalgate.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://approvalgate.ansinger.workers.dev/mcp",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Gate-Source": "test"
+      },
+      "example": "node try.mjs approvalgate",
+      "expected": "A fictional pending request is cancelled without sending a message."
+    },
+    {
+      "id": "agentready",
+      "name": "AgentReady",
+      "task": "Check whether agents can find a website’s API and documentation.",
+      "page": "https://approvalgate.ansinger.workers.dev/ready",
+      "schema": "https://approvalgate.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://approvalgate.ansinger.workers.dev/mcp",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Gate-Source": "test"
+      },
+      "example": "node try.mjs agentready",
+      "expected": "A score for example.com, possibly cached."
+    },
+    {
+      "id": "toolwatch",
+      "name": "ToolWatch",
+      "task": "Detect a breaking MCP schema change before upgrading.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/toolwatch?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/toolwatch.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs toolwatch",
+      "expected": "The new required locale field causes a breaking verdict."
+    },
+    {
+      "id": "receiptmatch",
+      "name": "ReceiptMatch",
+      "task": "Reconcile redacted charges with delivered work.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/receiptmatch?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/receiptmatch.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs receiptmatch",
+      "expected": "One matched record and one missing delivery."
+    },
+    {
+      "id": "changesignal",
+      "name": "ChangeSignal",
+      "task": "Skip reprocessing a document until its content changes.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/changesignal?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/changesignal.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs changesignal",
+      "expected": "Two supplied versions produce a changed verdict."
+    },
+    {
+      "id": "agentrelay",
+      "name": "AgentRelay",
+      "task": "Recover an encrypted event after a disconnect.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/agentrelay?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/agentrelay.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs agentrelay",
+      "expected": "A second identity verifies, decrypts and acknowledges the event."
+    },
+    {
+      "id": "agentinbox",
+      "name": "AgentInbox",
+      "task": "Confirm another agent received a private task.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/agentinbox?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/agentinbox.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs agentinbox",
+      "expected": "The recipient acknowledges receipt. Execution is still separate."
+    },
+    {
+      "id": "agentcheck",
+      "name": "AgentCheck",
+      "task": "Verify a signed request before accepting it.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/agentcheck?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/agentcheck.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs agentcheck",
+      "expected": "A fresh signature passes and the disposable key is revoked."
+    },
+    {
+      "id": "proofdrop",
+      "name": "ProofDrop",
+      "task": "Check a delivery against a signed receipt and deadline.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/proofdrop?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/proofdrop.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs proofdrop",
+      "expected": "The received digest matches the expected file."
+    },
+    {
+      "id": "agentproof",
+      "name": "AgentProof",
+      "task": "Compare task-specific evidence for versioned tools.",
+      "page": "https://agent-field-lab.ansinger.workers.dev/agentproof?via=github",
+      "schema": "https://agent-field-lab.ansinger.workers.dev/spec/agentproof.json?via=github",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp?via=github",
+        "scope": "shared"
+      },
+      "testHeaders": {
+        "X-Lab-Source": "test"
+      },
+      "example": "node try.mjs agentproof",
+      "expected": "A lookup finds evidence for an invoice date benchmark."
+    }
+  ]
+}

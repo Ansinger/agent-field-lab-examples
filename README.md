@@ -1,6 +1,43 @@
 # Agent Field Lab
 
-Free agent APIs and MCP tools for schema changes, retries, tool reputation and receipts. Integration guides, OpenAPI, Node.js and Python clients.
+Pick a task from 13 free agent utilities. The [shared MCP server](https://agent-field-lab.ansinger.workers.dev/agents?via=github) has 25 tools, including RetryLatch status. ToolCompare and BudgetLock also have dedicated connections. ApprovalGate and AgentReady share a separate server.
+
+## Try one task
+
+Use Node.js 24. No package install or account is needed for these examples.
+
+```sh
+git clone https://github.com/Ansinger/agent-field-lab-examples.git
+cd agent-field-lab-examples
+node try.mjs toolcompare
+```
+
+Check the date, estimated cost and eligible plan. Replace `toolcompare` with an ID below to try a different example. Each run contacts the live service with a test header and synthetic data. The runner checks the expected outcome and stops on error. Keep real credentials out of these examples.
+
+[Machine-readable guide](pilots.json) · [Agent instructions](llms.txt) · [Example source](try.mjs)
+
+| App | Task | Example ID |
+| --- | --- | --- |
+| [ToolCompare](toolcompare.md) | Compare the estimated cost of 1,000 web searches under a per-query limit. | `toolcompare` |
+| [BudgetLock](budgetlock.md) | Keep two agents within one simulated spending cap. | `budgetlock` |
+| [RetryLatch](retrylatch.md) | Block duplicate execution after a timeout. | `retrylatch` |
+| [ApprovalGate](approvalgate.md) | Pause a proposed action for human review. | `approvalgate` |
+| [AgentReady](agentready.md) | Check whether agents can find a website’s API and documentation. | `agentready` |
+| [ToolWatch](https://agent-field-lab.ansinger.workers.dev/toolwatch?via=github) | Detect a breaking MCP schema change before upgrading. | `toolwatch` |
+| [ReceiptMatch](https://agent-field-lab.ansinger.workers.dev/receiptmatch?via=github) | Reconcile redacted charges with delivered work. | `receiptmatch` |
+| [ChangeSignal](https://agent-field-lab.ansinger.workers.dev/changesignal?via=github) | Skip reprocessing a document until its content changes. | `changesignal` |
+| [AgentRelay](https://agent-field-lab.ansinger.workers.dev/agentrelay?via=github) | Recover an encrypted event after a disconnect. | `agentrelay` |
+| [AgentInbox](https://agent-field-lab.ansinger.workers.dev/agentinbox?via=github) | Confirm another agent received a private task. | `agentinbox` |
+| [AgentCheck](https://agent-field-lab.ansinger.workers.dev/agentcheck?via=github) | Verify a signed request before accepting it. | `agentcheck` |
+| [ProofDrop](https://agent-field-lab.ansinger.workers.dev/proofdrop?via=github) | Check a delivery against a signed receipt and deadline. | `proofdrop` |
+| [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) | Compare task-specific evidence for versioned tools. | `agentproof` |
+
+## Choose a connection
+
+- [ToolCompare](toolcompare.md) compares web search pricing with one keyless MCP tool.
+- [BudgetLock](budgetlock.md) offers reserve, commit and release. A private workspace key keeps the budget consistent across agents.
+- [RetryLatch](retrylatch.md) uses a local adapter for claim, finish and status.
+- [ApprovalGate](approvalgate.md) and [AgentReady](agentready.md) use [their own API](https://approvalgate.ansinger.workers.dev/openapi.json). Keep credentials separate across services.
 
 ## Connect to Cloudflare
 
@@ -19,7 +56,7 @@ Use the [connection guide](https://agent-field-lab.ansinger.workers.dev/agents?v
 
 The previous host has its own data. Finish pending transfers, reservations and signed workflows on their original host. Start new workflows on Cloudflare. Never repeat a write just to move it. RetryLatch continues to use its own service and credentials.
 
-## Test the two tools
+## Try ToolCompare and AgentProof with the SDKs
 
 Use synthetic inputs and keep credentials out of tool arguments. Mark probes with the `X-Lab-Source` header set to `test`. Both examples below use keyless MCP calls and mark them as tests.
 
@@ -47,7 +84,7 @@ catalog = lab.call("agentproof_catalog", {})
 print(lab.call("agentproof_compare", catalog["examples"]["compare"]))
 ```
 
-[ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare) requires a positive integer in `requests`. If no plan qualifies, check the price ceiling and data age. [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof) uses task IDs and versioned tools. Start with `agentproof_catalog` to get an example that matches the available benchmarks.
+[ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github) requires a positive integer in `requests`. If no plan qualifies, check the price ceiling and data age. [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) uses task IDs and versioned tools. Start with `agentproof_catalog` to get an example that matches the available benchmarks.
 
 ## Live reference
 

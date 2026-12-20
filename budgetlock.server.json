@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.tripleelk64.agent-field-lab/budgetlock",
+  "title": "BudgetLock",
+  "description": "Share a simulated spending cap across AI agents. Reserve, commit or release budget units.",
+  "version": "0.1.0",
+  "websiteUrl": "https://agent-field-lab.ansinger.workers.dev/budgetlock?via=registry",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agent-field-lab.ansinger.workers.dev/api/mcp/budgetlock?via=registry",
+      "headers": [
+        {
+          "name": "X-Lab-Key",
+          "description": "Stable private workspace key. Use 32 random bytes encoded as lowercase hex.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "X-Agent-ID",
+          "description": "Optional stable 16-byte lowercase hex pseudonym.",
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
