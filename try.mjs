@@ -33,6 +33,28 @@ async function scoped(name,tools) {
   return async (name,args)=>(await rpc("tools/call",{name,arguments:args})).structuredContent;
 }
 async function example(){
+  if(slug==="loopbreaker" || slug==="payguard"){
+    const loop=slug==="loopbreaker";
+    const origin=loop?"https://loopbreaker.ansinger.workers.dev":"https://payguard.ansinger.workers.dev";
+    const name=loop?"loop_beat":"payguard_check";
+    const args=loop?{action:"test:preview:"+secret(8)}:{url:"https://example.com/",method:"GET",max_price_micros:0};
+    const h={"X-Gate-Source":"test",Accept:"application/json, text/event-stream"};
+    if(loop) h["X-Gate-Key"]=secret();
+    const rpc=(id,method,params)=>request(origin+"/mcp",h,{jsonrpc:"2.0",id,method,params});
+    const init=await rpc(1,"initialize",{protocolVersion,capabilities:{},clientInfo:{name:"field-lab-example",version:"1.0.0"}});
+    assert.equal(init.result?.protocolVersion,protocolVersion);
+    h["MCP-Protocol-Version"]=protocolVersion;
+    await rpc(undefined,"notifications/initialized",{});
+    const reply=await rpc(2,"tools/call",{name,arguments:args});
+    assert.ok(reply.result && !reply.result.isError,"Check "+name+" and its input schema.");
+    const x=reply.result.structuredContent;
+    if(loop){
+      assert.ok(x.verdict==="continue" && x.allow===true);
+      return "Fresh test beat accepted. No action taken.";
+    }
+    assert.ok(["go","caution","block"].includes(x.verdict) && x.charge_microusd===0);
+    return {verdict:x.verdict,reasons:x.reasons.map(r=>r.code),cached:x.cached};
+  }
   if(slug==="toolcompare"){
     const call=await scoped(slug,["toolcompare_compare_web_search"]);
     const quote=await call("toolcompare_compare_web_search",{requests:1000,max_usd:"0.005"});

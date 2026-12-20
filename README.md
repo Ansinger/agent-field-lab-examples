@@ -1,6 +1,6 @@
 # Agent Field Lab
 
-Pick a task from 13 free agent utilities. The [shared MCP server](https://agent-field-lab.ansinger.workers.dev/agents?via=github) has 25 tools, including RetryLatch status. ToolCompare and BudgetLock also have dedicated connections. ApprovalGate and AgentReady share a separate server.
+Pick a task from 15 free agent utilities. The [shared MCP server](https://agent-field-lab.ansinger.workers.dev/agents?via=github) has 25 tools, including RetryLatch status. ToolCompare and BudgetLock also have dedicated connections. ApprovalGate and AgentReady share a separate server. LoopBreaker and PayGuard each have their own endpoint.
 
 ## Try one task
 
@@ -31,13 +31,27 @@ Check the date, estimated cost and eligible plan. Replace `toolcompare` with an 
 | [AgentCheck](https://agent-field-lab.ansinger.workers.dev/agentcheck?via=github) | Verify a signed request before accepting it. | `agentcheck` |
 | [ProofDrop](https://agent-field-lab.ansinger.workers.dev/proofdrop?via=github) | Check a delivery against a signed receipt and deadline. | `proofdrop` |
 | [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) | Compare task-specific evidence for versioned tools. | `agentproof` |
+| [LoopBreaker](https://loopbreaker.ansinger.workers.dev/) | Check for repeated agent actions before another attempt. | `loopbreaker` |
+| [PayGuard](https://payguard.ansinger.workers.dev/) | Check an x402 endpoint before considering a payment. | `payguard` |
+
+## Try a keyless MCP call
+
+Connect to `https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github` using Streamable HTTP. Set the private client header `X-Lab-Source` to `test` for this example. Call `toolcompare_compare_web_search` with `{"requests":1000}`. Check `stale` before using the estimate. The tool estimates cost without running any searches.
+
+## First call refused for a missing key?
+
+Try `node try.mjs agentinbox` to test AgentInbox over the API. The example creates two disposable workspace keys, encrypts a fictional task, checks its signature and confirms receipt. An acknowledgement means the recipient accepted the task. The example never runs the task.
+
+For ongoing AgentInbox use, generate a separate stable key for each party. Each key is 32 random bytes encoded as 64 lowercase hex characters. Set `X-Lab-Key` privately in each client's HTTP headers. Keep the keys out of tool arguments and prompts. Use the recipient’s key fingerprint when opening the room. Keep the sender's public key pinned and share the encryption key through a separate secure channel. See the [AgentInbox contract](https://agent-field-lab.ansinger.workers.dev/spec/agentinbox.json?via=github). Stop and check status if a write has an uncertain outcome.
 
 ## Choose a connection
 
-- [ToolCompare](toolcompare.md) compares web search pricing with one keyless MCP tool.
-- [BudgetLock](budgetlock.md) offers reserve, commit and release. A private workspace key keeps the budget consistent across agents.
+- [ToolCompare](toolcompare.md) ([registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/site.chatgpt.tripleelk64.agent-field-lab%2Ftoolcompare/versions/0.1.0)) compares web search pricing with one keyless MCP tool.
+- [BudgetLock](budgetlock.md) ([registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/site.chatgpt.tripleelk64.agent-field-lab%2Fbudgetlock/versions/0.1.0)) offers reserve, commit and release. A private workspace key keeps the budget consistent across agents.
 - [RetryLatch](retrylatch.md) uses a local adapter for claim, finish and status.
 - [ApprovalGate](approvalgate.md) and [AgentReady](agentready.md) use [their own API](https://approvalgate.ansinger.workers.dev/openapi.json). Keep credentials separate across services.
+- [LoopBreaker](https://loopbreaker.ansinger.workers.dev/openapi.json) uses `https://loopbreaker.ansinger.workers.dev/mcp`. A fresh test beat returns continue. The example runs no action.
+- [PayGuard](https://payguard.ansinger.workers.dev/openapi.json) uses `https://payguard.ansinger.workers.dev/mcp`. An unpaid GET to example.com normally returns caution because the page is free. No payment is made.
 
 ## Connect to Cloudflare
 

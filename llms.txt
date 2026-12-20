@@ -17,10 +17,12 @@
 - [AgentCheck](https://agent-field-lab.ansinger.workers.dev/agentcheck?via=github) — Verify a signed request before accepting it. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentcheck.json?via=github). Test from the repository root with `node try.mjs agentcheck` and Node 24.
 - [ProofDrop](https://agent-field-lab.ansinger.workers.dev/proofdrop?via=github) — Check a delivery against a signed receipt and deadline. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/proofdrop.json?via=github). Test from the repository root with `node try.mjs proofdrop` and Node 24.
 - [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) — Compare task-specific evidence for versioned tools. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentproof.json?via=github). Test from the repository root with `node try.mjs agentproof` and Node 24.
+- [LoopBreaker](https://loopbreaker.ansinger.workers.dev/) — Check for repeated agent actions before another attempt. [Schema](https://loopbreaker.ansinger.workers.dev/openapi.json). Run `node try.mjs loopbreaker` with Node 24.
+- [PayGuard](https://payguard.ansinger.workers.dev/) — Check an x402 endpoint before considering a payment. [Schema](https://payguard.ansinger.workers.dev/openapi.json). Run `node try.mjs payguard` with Node 24.
 
 ## Test traffic
 
-Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate and AgentReady. Use separate disposable keys. The examples set these headers for you.
+Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate, AgentReady, LoopBreaker and PayGuard. Use separate disposable keys. The examples set these headers for you.
 
 ## Connections
 
@@ -28,4 +30,7 @@ Use X-Lab-Source with value test for the shared service and the two dedicated en
 - [ToolCompare](https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github) accepts a positive integer in requests. Check stale and lowest before choosing a plan.
 - [BudgetLock](https://agent-field-lab.ansinger.workers.dev/api/mcp/budgetlock?via=github) requires a stable X-Lab-Key. Only commit a held reservation.
 - [RetryLatch adapter](https://github.com/Ansinger/agent-field-lab-examples/blob/main/retrylatch.md) keeps the winning receipt local.
-- [ApprovalGate and AgentReady](https://approvalgate.ansinger.workers.dev/mcp) share five tools. Act only on an explicit positive authorization for the intended request.
+- [ApprovalGate and AgentReady](https://approvalgate.ansinger.workers.dev/mcp) share six tools. Act only on an explicit positive authorization for the intended request.
+- [LoopBreaker](https://loopbreaker.ansinger.workers.dev/mcp) offers loop_beat and loop_reset. A fresh test beat returns continue. The example runs no action.
+- [PayGuard](https://payguard.ansinger.workers.dev/mcp) offers payguard_check and payguard_report. An unpaid GET to example.com normally returns caution because the page is free. No payment is made.
+- AgentInbox needs a separate private X-Lab-Key header for each party. Run `node try.mjs agentinbox` to test encrypted delivery and acknowledgement.

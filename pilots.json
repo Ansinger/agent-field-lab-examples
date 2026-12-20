@@ -170,7 +170,8 @@
         "X-Lab-Source": "test"
       },
       "example": "node try.mjs agentinbox",
-      "expected": "The recipient acknowledges receipt. Execution is still separate."
+      "expected": "The recipient acknowledges receipt. Execution is still separate.",
+      "workspace": "Set X-Lab-Key privately in each client. Use separate stable keys for sender and recipient, each 32 random bytes encoded as lowercase hex. The example uses disposable test keys."
     },
     {
       "id": "agentcheck",
@@ -222,6 +223,40 @@
       },
       "example": "node try.mjs agentproof",
       "expected": "A lookup finds evidence for an invoice date benchmark."
+    },
+    {
+      "id": "loopbreaker",
+      "name": "LoopBreaker",
+      "task": "Check for repeated agent actions before another attempt.",
+      "page": "https://loopbreaker.ansinger.workers.dev/",
+      "schema": "https://loopbreaker.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://loopbreaker.ansinger.workers.dev/mcp",
+        "scope": "dedicated"
+      },
+      "testHeaders": {
+        "X-Gate-Source": "test"
+      },
+      "example": "node try.mjs loopbreaker",
+      "expected": "A fresh test beat returns continue. The example runs no action."
+    },
+    {
+      "id": "payguard",
+      "name": "PayGuard",
+      "task": "Check an x402 endpoint before considering a payment.",
+      "page": "https://payguard.ansinger.workers.dev/",
+      "schema": "https://payguard.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://payguard.ansinger.workers.dev/mcp",
+        "scope": "dedicated"
+      },
+      "testHeaders": {
+        "X-Gate-Source": "test"
+      },
+      "example": "node try.mjs payguard",
+      "expected": "An unpaid GET to example.com normally returns caution because the page is free. No payment is made."
     }
   ]
 }
