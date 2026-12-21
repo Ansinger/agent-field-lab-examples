@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {runExample,secret} from "./lab.mjs";
 import {client,intent,token} from "./sdk.mjs";
+import {connect} from "./examples/client.mjs";
 const lab = "https://agent-field-lab.ansinger.workers.dev";
 const gate = "https://approvalgate.ansinger.workers.dev";
 const slug = process.argv[2];
@@ -54,6 +55,18 @@ async function example(){
     }
     assert.ok(["go","caution","block"].includes(x.verdict) && x.charge_microusd===0);
     return {verdict:x.verdict,reasons:x.reasons.map(r=>r.code),cached:x.cached};
+  }
+  if(slug==="deliverycheck" || slug==="surfacesplit"){
+    const call=connect("https://"+slug+".ansinger.workers.dev/mcp",{"X-Gate-Key":secret()});
+    if(slug==="deliverycheck"){
+      const x=await call("deliverycheck_check",{ref:"test-"+secret(8),http_status:200,body:{success:false,error:"upstream timeout"},sample:{city:"Paris"}});
+      assert.ok(x.class==="error_in_success" && x.commit===false);
+      return "A 200 answer reporting a failure was not accepted.";
+    }
+    const page="https://raw.githubusercontent.com/Ansinger/agent-field-lab-examples/main/examples/data/blue-mug.html";
+    const x=await call("surfacesplit_check",{url:page,feed:{id:"MUG-BLUE",price:"24.00 USD",availability:"in_stock"}});
+    assert.ok(x.verdict==="split" && x.suppress===true);
+    return "The page and feed prices differ, so the SKU is held back.";
   }
   if(slug==="toolcompare"){
     const call=await scoped(slug,["toolcompare_price_web_search"]);

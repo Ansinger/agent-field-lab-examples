@@ -19,10 +19,34 @@
 - [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) — Compare task-specific evidence for versioned tools. [Schema](https://agent-field-lab.ansinger.workers.dev/spec/agentproof.json?via=github). Test from the repository root with `node try.mjs agentproof` and Node 24.
 - [LoopBreaker](https://loopbreaker.ansinger.workers.dev/) — Check for repeated agent actions before another attempt. [Schema](https://loopbreaker.ansinger.workers.dev/openapi.json). Run `node try.mjs loopbreaker` with Node 24.
 - [PayGuard](https://payguard.ansinger.workers.dev/) — Check an x402 endpoint before considering a payment. [Schema](https://payguard.ansinger.workers.dev/openapi.json). Run `node try.mjs payguard` with Node 24.
+- [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/) — Refuse a paid 200 response that is empty or reports a failure. [Schema](https://deliverycheck.ansinger.workers.dev/openapi.json). Run `node try.mjs deliverycheck` with Node 24.
+- [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/) — Compare one product page with its feed price. [Schema](https://surfacesplit.ansinger.workers.dev/openapi.json). Run `node try.mjs surfacesplit` with Node 24.
+
+## Integration examples
+
+- [Detect breaking MCP schema changes before deployment](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/field-lab-schema-check.mjs): Agent Field Lab. Call it when: Before upgrading or re-approving an MCP server your agents rely on. Do not call it when: You need the full JSON Schema compared. Only top-level inputs are checked, so review complex schemas by hand.
+- [Stop parallel agents from exceeding a shared budget](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/budgetlock-parallel-agents.mjs): BudgetLock. Call it when: Several agents or workers draw on one budget at the same time. Do not call it when: You need a wallet, card control or accounting ledger. BudgetLock only counts units.
+- [Pick the cheapest web search API that fits your limit](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/toolcompare-cheapest-search.mjs): ToolCompare. Call it when: Before choosing a search provider for a batch of a known size. Do not call it when: You need search results. ToolCompare only compares prices.
+- [Prevent a duplicate order after an API timeout](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/retrylatch-order-timeout.mjs): RetryLatch. Call it when: Before an order, email, refund or other API write that may be retried. Do not call it when: The action is a read, or repeating it is harmless.
+- [Require a person's approval before an automated action](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/approvalgate-before-refund.mjs): ApprovalGate. Call it when: Before spending money, contacting people, deleting data or changing production. Do not call it when: The action is safe and easy to undo.
+- [Audit a website for AI agent accessibility](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/agentready-site-audit.mjs): AgentReady. Call it when: To audit your own site or a client's site for AI agent access. Do not call it when: You need an SEO, security or accessibility audit. Those are different checks.
+- [Stop an agent that repeats itself indefinitely](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/loopbreaker-stop-runaway.mjs): LoopBreaker. Call it when: Before each tool call in a long-running or unattended loop. Do not call it when: One process with a simple step limit. max_iterations is enough.
+- [Check an x402 endpoint before paying it](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/payguard-before-paying.mjs): PayGuard. Call it when: Before an agent pays an x402 endpoint for the first time. Do not call it when: The API uses a key or subscription instead of x402. There is no payment request to check.
+- [Detect a paid API that returns an empty or failed response](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/deliverycheck-empty-response.mjs): DeliveryCheck. Call it when: Right after each paid x402 call, before committing the spend. Do not call it when: You have not paid yet. Use PayGuard first.
+- [Detect Google Shopping feed price mismatches](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/surfacesplit-feed-mismatch.mjs): SurfaceSplit. Call it when: After a Google Merchant Center price mismatch or availability disapproval. Do not call it when: You want the feed edited for you. SurfaceSplit reports and never changes anything.
+
+## Framework guides
+
+- [LangGraph](https://github.com/Ansinger/agent-field-lab-examples/blob/main/guides/langgraph.md)
+- [OpenAI Agents SDK](https://github.com/Ansinger/agent-field-lab-examples/blob/main/guides/openai-agents-sdk.md)
+- [CrewAI](https://github.com/Ansinger/agent-field-lab-examples/blob/main/guides/crewai.md)
+- [n8n](https://github.com/Ansinger/agent-field-lab-examples/blob/main/guides/n8n.md)
+- [Claude Code](https://github.com/Ansinger/agent-field-lab-examples/blob/main/guides/claude-code.md)
+- [Cursor](https://github.com/Ansinger/agent-field-lab-examples/blob/main/guides/cursor.md)
 
 ## Test traffic
 
-Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate, AgentReady, LoopBreaker and PayGuard. Use separate disposable keys. The examples set these headers for you.
+Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate, AgentReady, LoopBreaker, PayGuard, DeliveryCheck and SurfaceSplit. Use separate disposable keys. The examples set these headers for you.
 
 ## Connections
 
@@ -33,4 +57,6 @@ Use X-Lab-Source with value test for the shared service and the two dedicated en
 - [ApprovalGate and AgentReady](https://approvalgate.ansinger.workers.dev/mcp) share six tools. Act only on an explicit positive authorization for the intended request.
 - [LoopBreaker](https://loopbreaker.ansinger.workers.dev/mcp) offers loop_beat and loop_reset. A fresh test beat returns continue. The example runs no action.
 - [PayGuard](https://payguard.ansinger.workers.dev/mcp) offers payguard_check and payguard_report. An unpaid GET to example.com normally returns caution because the page is free. No payment is made.
+- [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/mcp) offers deliverycheck_check and deliverycheck_lookup. Accept a response only when commit is true.
+- [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/mcp) offers surfacesplit_check.
 - AgentInbox needs a separate private X-Lab-Key header for each party. Run `node try.mjs agentinbox` to test encrypted delivery and acknowledgement.

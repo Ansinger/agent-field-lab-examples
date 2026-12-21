@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "site.chatgpt.tripleelk64.agent-field-lab/budgetlock",
-  "title": "BudgetLock",
-  "description": "Share a simulated spending cap across AI agents. Reserve, commit or release budget units.",
-  "version": "0.1.0",
+  "title": "BudgetLock — Shared spending limits for AI agents",
+  "description": "Shared spending limit for parallel AI agents: reserve, commit or release simulated budget units.",
+  "version": "0.1.1",
   "websiteUrl": "https://agent-field-lab.ansinger.workers.dev/budgetlock?via=registry",
   "remotes": [
     {

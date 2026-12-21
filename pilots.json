@@ -5,7 +5,7 @@
     {
       "id": "toolcompare",
       "name": "ToolCompare",
-      "task": "Compare the estimated cost of 1,000 web searches under a per-query limit.",
+      "task": "Pick the cheapest web search API that fits your limit.",
       "page": "https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github",
       "schema": "https://agent-field-lab.ansinger.workers.dev/spec/toolcompare.json?via=github",
       "mcp": {
@@ -17,12 +17,13 @@
         "X-Lab-Source": "test"
       },
       "example": "node try.mjs toolcompare",
-      "expected": "A dated estimate with an eligible plan or a null result."
+      "expected": "A dated estimate with an eligible plan or a null result.",
+      "integration": "node examples/toolcompare-cheapest-search.mjs"
     },
     {
       "id": "budgetlock",
       "name": "BudgetLock",
-      "task": "Keep two agents within one simulated spending cap.",
+      "task": "Stop parallel agents from exceeding a shared budget.",
       "page": "https://agent-field-lab.ansinger.workers.dev/budgetlock?via=github",
       "schema": "https://agent-field-lab.ansinger.workers.dev/spec/budgetlock.json?via=github",
       "mcp": {
@@ -34,12 +35,13 @@
         "X-Lab-Source": "test"
       },
       "example": "node try.mjs budgetlock",
-      "expected": "The first 60 units are held, the second 60 declined and 40 remain after commit."
+      "expected": "The first 60 units are held, the second 60 declined and 40 remain after commit.",
+      "integration": "node examples/budgetlock-parallel-agents.mjs"
     },
     {
       "id": "retrylatch",
       "name": "RetryLatch",
-      "task": "Block duplicate execution after a timeout.",
+      "task": "Prevent a duplicate order after an API timeout.",
       "page": "https://retrylatch.ansinger.workers.dev/",
       "schema": "https://retrylatch.ansinger.workers.dev/openapi.json",
       "mcp": {
@@ -51,12 +53,13 @@
         "X-Latch-Source": "test"
       },
       "example": "node try.mjs retrylatch",
-      "expected": "The local counter increments once and the duplicate is blocked."
+      "expected": "The local counter increments once and the duplicate is blocked.",
+      "integration": "node examples/retrylatch-order-timeout.mjs"
     },
     {
       "id": "approvalgate",
       "name": "ApprovalGate",
-      "task": "Pause a proposed action for human review.",
+      "task": "Require a person's approval before an automated action.",
       "page": "https://approvalgate.ansinger.workers.dev/",
       "schema": "https://approvalgate.ansinger.workers.dev/openapi.json",
       "mcp": {
@@ -68,12 +71,13 @@
         "X-Gate-Source": "test"
       },
       "example": "node try.mjs approvalgate",
-      "expected": "A fictional pending request is cancelled without sending a message."
+      "expected": "A fictional pending request is cancelled without sending a message.",
+      "integration": "node examples/approvalgate-before-refund.mjs"
     },
     {
       "id": "agentready",
       "name": "AgentReady",
-      "task": "Check whether agents can find a website’s API and documentation.",
+      "task": "Audit a website for AI agent accessibility.",
       "page": "https://approvalgate.ansinger.workers.dev/ready",
       "schema": "https://approvalgate.ansinger.workers.dev/openapi.json",
       "mcp": {
@@ -85,7 +89,8 @@
         "X-Gate-Source": "test"
       },
       "example": "node try.mjs agentready",
-      "expected": "A score for example.com, possibly cached."
+      "expected": "A score for example.com, possibly cached.",
+      "integration": "node examples/agentready-site-audit.mjs"
     },
     {
       "id": "toolwatch",
@@ -102,7 +107,8 @@
         "X-Lab-Source": "test"
       },
       "example": "node try.mjs toolwatch",
-      "expected": "The new required locale field causes a breaking verdict."
+      "expected": "The new required locale field causes a breaking verdict.",
+      "integration": "node examples/field-lab-schema-check.mjs"
     },
     {
       "id": "receiptmatch",
@@ -227,7 +233,7 @@
     {
       "id": "loopbreaker",
       "name": "LoopBreaker",
-      "task": "Check for repeated agent actions before another attempt.",
+      "task": "Stop an agent that repeats itself indefinitely.",
       "page": "https://loopbreaker.ansinger.workers.dev/",
       "schema": "https://loopbreaker.ansinger.workers.dev/openapi.json",
       "mcp": {
@@ -239,12 +245,13 @@
         "X-Gate-Source": "test"
       },
       "example": "node try.mjs loopbreaker",
-      "expected": "A fresh test beat returns continue. The example runs no action."
+      "expected": "A fresh test beat returns continue. The example runs no action.",
+      "integration": "node examples/loopbreaker-stop-runaway.mjs"
     },
     {
       "id": "payguard",
       "name": "PayGuard",
-      "task": "Check an x402 endpoint before considering a payment.",
+      "task": "Check an x402 endpoint before paying it.",
       "page": "https://payguard.ansinger.workers.dev/",
       "schema": "https://payguard.ansinger.workers.dev/openapi.json",
       "mcp": {
@@ -256,7 +263,44 @@
         "X-Gate-Source": "test"
       },
       "example": "node try.mjs payguard",
-      "expected": "An unpaid GET to example.com normally returns caution because the page is free. No payment is made."
+      "expected": "An unpaid GET to example.com normally returns caution because the page is free. No payment is made.",
+      "integration": "node examples/payguard-before-paying.mjs"
+    },
+    {
+      "id": "deliverycheck",
+      "name": "DeliveryCheck",
+      "task": "Detect a paid API that returns an empty or failed response.",
+      "page": "https://deliverycheck.ansinger.workers.dev/",
+      "schema": "https://deliverycheck.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://deliverycheck.ansinger.workers.dev/mcp",
+        "scope": "dedicated"
+      },
+      "testHeaders": {
+        "X-Gate-Source": "test"
+      },
+      "example": "node try.mjs deliverycheck",
+      "expected": "A 200 answer that says success:false is classed error_in_success, with commit false.",
+      "integration": "node examples/deliverycheck-empty-response.mjs"
+    },
+    {
+      "id": "surfacesplit",
+      "name": "SurfaceSplit",
+      "task": "Detect Google Shopping feed price mismatches.",
+      "page": "https://surfacesplit.ansinger.workers.dev/",
+      "schema": "https://surfacesplit.ansinger.workers.dev/openapi.json",
+      "mcp": {
+        "transport": "streamable-http",
+        "url": "https://surfacesplit.ansinger.workers.dev/mcp",
+        "scope": "dedicated"
+      },
+      "testHeaders": {
+        "X-Gate-Source": "test"
+      },
+      "example": "node try.mjs surfacesplit",
+      "expected": "The sample page says 21.60 and the feed row 24.00, so the verdict is split.",
+      "integration": "node examples/surfacesplit-feed-mismatch.mjs"
     }
   ]
 }

@@ -1,14 +1,41 @@
-# Agent Field Lab
+# Agent Field Lab: runnable checks for AI agents
 
-Pick a task from 15 free agent utilities. The [shared MCP server](https://agent-field-lab.ansinger.workers.dev/agents?via=github) has 25 tools, including RetryLatch status. ToolCompare and BudgetLock also have dedicated connections. ApprovalGate and AgentReady share a separate server. LoopBreaker and PayGuard each have their own endpoint.
+Ten small remote MCP servers that catch common agent failures: duplicate orders, overspending, runaway loops, unapproved actions, bad x402 payments and broken tool schemas. Each has one example you can run in a minute and adapt. All are free during the beta.
 
-## Try one task
+## Ten examples
 
-Use Node.js 24. No package install or account is needed for these examples.
+Use Node.js 24. There is nothing to install and no account to create.
 
 ```sh
 git clone https://github.com/Ansinger/agent-field-lab-examples.git
 cd agent-field-lab-examples
+node examples/retrylatch-order-timeout.mjs
+```
+
+| I want to | Run | App |
+| --- | --- | --- |
+| Prevent a duplicate order after an API timeout | [retrylatch-order-timeout.mjs](examples/retrylatch-order-timeout.mjs) | [RetryLatch](https://retrylatch.ansinger.workers.dev/) |
+| Stop parallel agents from exceeding a shared budget | [budgetlock-parallel-agents.mjs](examples/budgetlock-parallel-agents.mjs) | [BudgetLock](https://agent-field-lab.ansinger.workers.dev/budgetlock?via=github) |
+| Stop an agent that repeats itself indefinitely | [loopbreaker-stop-runaway.mjs](examples/loopbreaker-stop-runaway.mjs) | [LoopBreaker](https://loopbreaker.ansinger.workers.dev/) |
+| Require a person's approval before an automated action | [approvalgate-before-refund.mjs](examples/approvalgate-before-refund.mjs) | [ApprovalGate](https://approvalgate.ansinger.workers.dev/) |
+| Pick the cheapest web search API that fits your limit | [toolcompare-cheapest-search.mjs](examples/toolcompare-cheapest-search.mjs) | [ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github) |
+| Audit a website for AI agent accessibility | [agentready-site-audit.mjs](examples/agentready-site-audit.mjs) | [AgentReady](https://approvalgate.ansinger.workers.dev/ready) |
+| Check an x402 endpoint before paying it | [payguard-before-paying.mjs](examples/payguard-before-paying.mjs) | [PayGuard](https://payguard.ansinger.workers.dev/) |
+| Detect a paid API that returns an empty or failed response | [deliverycheck-empty-response.mjs](examples/deliverycheck-empty-response.mjs) | [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/) |
+| Detect Google Shopping feed price mismatches | [surfacesplit-feed-mismatch.mjs](examples/surfacesplit-feed-mismatch.mjs) | [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/) |
+| Detect breaking MCP schema changes before deployment | [field-lab-schema-check.mjs](examples/field-lab-schema-check.mjs) | [Agent Field Lab](https://agent-field-lab.ansinger.workers.dev/?via=github) |
+
+Calls are labelled as tests. Set `AFL_LIVE=1` once you use an example for real work, and set your own private key where the file reads one from the environment. A few examples exit with code 1 when they find a problem, so they can stop a build.
+
+## Six framework guides
+
+[LangGraph](guides/langgraph.md) · [OpenAI Agents SDK](guides/openai-agents-sdk.md) · [CrewAI](guides/crewai.md) · [n8n](guides/n8n.md) · [Claude Code](guides/claude-code.md) · [Cursor](guides/cursor.md)
+
+## Quick checks for all 17 tools
+
+The [shared MCP server](https://agent-field-lab.ansinger.workers.dev/agents?via=github) has 25 tools, including RetryLatch status. The other apps in the table below that have their own address are separate servers. For the shortest possible test of any of them, run:
+
+```sh
 node try.mjs toolcompare
 ```
 
@@ -33,6 +60,8 @@ Check the date, estimated cost and eligible plan. Replace `toolcompare` with an 
 | [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) | Compare task-specific evidence for versioned tools. | `agentproof` |
 | [LoopBreaker](https://loopbreaker.ansinger.workers.dev/) | Check for repeated agent actions before another attempt. | `loopbreaker` |
 | [PayGuard](https://payguard.ansinger.workers.dev/) | Check an x402 endpoint before considering a payment. | `payguard` |
+| [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/) | Refuse a paid 200 response that reports a failure. | `deliverycheck` |
+| [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/) | Compare one product page with its feed price. | `surfacesplit` |
 
 ## Try a keyless MCP call
 
@@ -46,12 +75,14 @@ For ongoing AgentInbox use, generate a separate stable key for each party. Each 
 
 ## Choose a connection
 
-- [ToolCompare](toolcompare.md) ([registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/site.chatgpt.tripleelk64.agent-field-lab%2Ftoolcompare/versions/0.1.0)) compares web search pricing with one keyless MCP tool.
-- [BudgetLock](budgetlock.md) ([registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/site.chatgpt.tripleelk64.agent-field-lab%2Fbudgetlock/versions/0.1.0)) offers reserve, commit and release. A private workspace key keeps the budget consistent across agents.
+- [ToolCompare](toolcompare.md) ([registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/site.chatgpt.tripleelk64.agent-field-lab%2Ftoolcompare/versions/latest)) compares web search pricing with one keyless MCP tool.
+- [BudgetLock](budgetlock.md) ([registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/site.chatgpt.tripleelk64.agent-field-lab%2Fbudgetlock/versions/latest)) offers reserve, commit and release. A private workspace key keeps the budget consistent across agents.
 - [RetryLatch](retrylatch.md) uses a local adapter for claim, finish and status.
 - [ApprovalGate](approvalgate.md) and [AgentReady](agentready.md) use [their own API](https://approvalgate.ansinger.workers.dev/openapi.json). Keep credentials separate across services.
 - [LoopBreaker](https://loopbreaker.ansinger.workers.dev/openapi.json) uses `https://loopbreaker.ansinger.workers.dev/mcp`. A fresh test beat returns continue. The example runs no action.
 - [PayGuard](https://payguard.ansinger.workers.dev/openapi.json) uses `https://payguard.ansinger.workers.dev/mcp`. An unpaid GET to example.com normally returns caution because the page is free. No payment is made.
+- [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/openapi.json) uses `https://deliverycheck.ansinger.workers.dev/mcp`. Accept a paid response only when `commit` is true.
+- [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/openapi.json) uses `https://surfacesplit.ansinger.workers.dev/mcp`. It reads one product page and never changes the feed.
 
 ## Connect to Cloudflare
 

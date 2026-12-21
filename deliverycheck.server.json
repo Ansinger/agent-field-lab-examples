@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.tripleelk64.agent-field-lab/deliverycheck",
+  "title": "DeliveryCheck — Verify paid x402 API responses",
+  "description": "x402 response validation: detect an empty, failed or wrong-shape response from a paid API call.",
+  "version": "0.1.1",
+  "websiteUrl": "https://deliverycheck.ansinger.workers.dev/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://deliverycheck.ansinger.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "X-Gate-Key",
+          "description": "Optional workspace key: 32 random bytes as 64 lowercase hex.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

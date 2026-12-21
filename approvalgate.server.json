@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.tripleelk64.agent-field-lab/approvalgate",
+  "title": "ApprovalGate — Human approval for agent actions",
+  "description": "Human in the loop for AI agents: approval before paying, emailing or deploying, plus an audit log.",
+  "version": "1.0.1",
+  "websiteUrl": "https://approvalgate.ansinger.workers.dev/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://approvalgate.ansinger.workers.dev/mcp/approvalgate",
+      "headers": [
+        {
+          "name": "X-Gate-Key",
+          "description": "Optional workspace key: 32 random bytes as 64 lowercase hex. Enables policy, spend caps and shared counts.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
