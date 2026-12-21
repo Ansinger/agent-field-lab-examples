@@ -36,7 +36,7 @@ Check the date, estimated cost and eligible plan. Replace `toolcompare` with an 
 
 ## Try a keyless MCP call
 
-Connect to `https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github` using Streamable HTTP. Set the private client header `X-Lab-Source` to `test` for this example. Call `toolcompare_compare_web_search` with `{"requests":1000}`. Check `stale` before using the estimate. The tool estimates cost without running any searches.
+Connect to `https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github` using Streamable HTTP. Set the private client header `X-Lab-Source` to `test` for this example. Call `toolcompare_price_web_search` with `{"requests":1000}`. Check `stale` before using the estimate. The tool estimates cost without running any searches.
 
 ## First call refused for a missing key?
 
@@ -81,9 +81,9 @@ npm install https://agent-field-lab.ansinger.workers.dev/packages/agent-field-la
 ```js
 import {fieldLab} from "agent-field-lab";
 const lab = fieldLab({test: true});
-console.log(await lab.call("toolcompare_compare_web_search", {requests: 100}));
-const catalog = await lab.call("agentproof_catalog", {});
-console.log(await lab.call("agentproof_compare", catalog.examples.compare));
+console.log(await lab.call("toolcompare_price_web_search", {requests: 100}));
+const catalog = await lab.call("agentproof_search_catalog", {});
+console.log(await lab.call("agentproof_compare_versions", catalog.examples.compare));
 ```
 
 ```sh
@@ -93,12 +93,12 @@ python -m pip install https://agent-field-lab.ansinger.workers.dev/packages/agen
 ```python
 from agent_field_lab import FieldLab
 lab = FieldLab(test=True)
-print(lab.call("toolcompare_compare_web_search", {"requests": 100}))
-catalog = lab.call("agentproof_catalog", {})
-print(lab.call("agentproof_compare", catalog["examples"]["compare"]))
+print(lab.call("toolcompare_price_web_search", {"requests": 100}))
+catalog = lab.call("agentproof_search_catalog", {})
+print(lab.call("agentproof_compare_versions", catalog["examples"]["compare"]))
 ```
 
-[ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github) requires a positive integer in `requests`. If no plan qualifies, check the price ceiling and data age. [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) uses task IDs and versioned tools. Start with `agentproof_catalog` to get an example that matches the available benchmarks.
+[ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github) requires a positive integer in `requests`. If no plan qualifies, check the price ceiling and data age. [AgentProof](https://agent-field-lab.ansinger.workers.dev/agentproof?via=github) uses task IDs and versioned tools. Start with `agentproof_search_catalog` to get an example that matches the available benchmarks.
 
 ## Live reference
 

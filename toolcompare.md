@@ -12,6 +12,6 @@ A dated estimate with an eligible plan or a null result.
 
 Use Streamable HTTP at `https://agent-field-lab.ansinger.workers.dev/api/mcp/toolcompare?via=github`.
 
-Use `toolcompare_compare_web_search` with `{"requests":1000,"max_usd":"0.005"}`. The limit applies to one search. The total estimate covers the entire batch. No API key is required.
+Use `toolcompare_price_web_search` with `{"requests":1000,"max_usd":"0.005"}`. The limit applies to one search. The total estimate covers the entire batch. No API key is required.
 
 Check `as_of` and `stale` first. A null `lowest` means there is no eligible plan. Compare the original sources before buying. This tool runs no searches and makes no purchases.
