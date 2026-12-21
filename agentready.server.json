@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.tripleelk64.agent-field-lab/agentready",
+  "title": "AgentReady — Website readiness for AI agents",
+  "description": "AI website audit: score a site's agent readiness 0-100 from llms.txt, robots.txt, OpenAPI and MCP.",
+  "version": "1.0.1",
+  "websiteUrl": "https://approvalgate.ansinger.workers.dev/ready",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://approvalgate.ansinger.workers.dev/mcp/agentready"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "site.chatgpt.tripleelk64.agent-field-lab/agent-field-lab",
-  "title": "Agent Field Lab",
-  "description": "Free agent tools for MCP schema diffs, retry status, budgets, receipts and tool reputation.",
-  "version": "0.4.0",
+  "title": "Agent Field Lab — MCP schema diffs and tool evidence",
+  "description": "Diff MCP tool schemas for breaking changes. Plus tool evidence, receipt and delivery checks. Free.",
+  "version": "0.4.1",
   "websiteUrl": "https://agent-field-lab.ansinger.workers.dev/agents",
   "remotes": [
     {

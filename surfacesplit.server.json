@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "site.chatgpt.tripleelk64.agent-field-lab/surfacesplit",
+  "title": "SurfaceSplit — Product feed price and stock mismatch checks",
+  "description": "Google Shopping feed audit per SKU: find a price mismatch or stock error on page, feed or checkout.",
+  "version": "0.1.1",
+  "websiteUrl": "https://surfacesplit.ansinger.workers.dev/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://surfacesplit.ansinger.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "X-Gate-Key",
+          "description": "Optional workspace key: 32 random bytes as 64 lowercase hex.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
