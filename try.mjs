@@ -56,8 +56,8 @@ async function example(){
     return {verdict:x.verdict,reasons:x.reasons.map(r=>r.code),cached:x.cached};
   }
   if(slug==="toolcompare"){
-    const call=await scoped(slug,["toolcompare_compare_web_search"]);
-    const quote=await call("toolcompare_compare_web_search",{requests:1000,max_usd:"0.005"});
+    const call=await scoped(slug,["toolcompare_price_web_search"]);
+    const quote=await call("toolcompare_price_web_search",{requests:1000,max_usd:"0.005"});
     assert.equal(quote.stale,false,"Stale pricing. Check original price sources before choosing.");
     assert.ok(quote.offers.length);
     const plan=quote.offers.find(x=>x.eligible);
@@ -65,14 +65,14 @@ async function example(){
     return {asOf:quote.as_of,lowest:quote.lowest,estimatedUSD:plan?.total_usd??null,notice:quote.notice};
   }
   if(slug==="budgetlock"){
-    const call=await scoped(slug,["budgetlock_reserve","budgetlock_commit","budgetlock_release"]);
+    const call=await scoped(slug,["budgetlock_reserve_units","budgetlock_commit_reservation","budgetlock_release_reservation"]);
     const budget="test-"+secret(8), first={budget,request:"first"};
-    const reserve=req=>call("budgetlock_reserve",{...req,capacity:100,amount:60});
+    const reserve=req=>call("budgetlock_reserve_units",{...req,capacity:100,amount:60});
     const held=await reserve(first);
     assert.equal(held.state,"held");
     const next=await reserve({budget,request:"second"});
     assert.equal(next.state,"declined");
-    const done=await call("budgetlock_commit",first);
+    const done=await call("budgetlock_commit_reservation",first);
     assert.ok(done.simulated && done.state==="committed" && done.remaining===40 && !done.replayed);
     return [held.state,next.state,done.state,done.remaining+" units left"];
   }
