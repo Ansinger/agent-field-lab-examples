@@ -34,6 +34,7 @@
 - [Check an x402 endpoint before paying it](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/payguard-before-paying.mjs): PayGuard. Call it when: Before an agent pays an x402 endpoint for the first time. Do not call it when: The API uses a key or subscription instead of x402. There is no payment request to check.
 - [Detect a paid API that returns an empty or failed response](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/deliverycheck-empty-response.mjs): DeliveryCheck. Call it when: Right after each paid x402 call, before committing the spend. Do not call it when: You have not paid yet. Use PayGuard first.
 - [Detect Google Shopping feed price mismatches](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/surfacesplit-feed-mismatch.mjs): SurfaceSplit. Call it when: After a Google Merchant Center price mismatch or availability disapproval. Do not call it when: You want the feed edited for you. SurfaceSplit reports and never changes anything.
+- [Check what an agent you hired delivered](https://github.com/Ansinger/agent-field-lab-examples/blob/main/examples/jobcheck-hired-agent.mjs): JobCheck. Call it when: Before you send a job to another agent, to fix what it must deliver. Do not call it when: You need the quality of the work judged. JobCheck only checks that the agreed result arrived.
 
 ## Framework guides
 
@@ -46,7 +47,7 @@
 
 ## Test traffic
 
-Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate, AgentReady, LoopBreaker, PayGuard, DeliveryCheck and SurfaceSplit. Use separate disposable keys. The examples set these headers for you.
+Use X-Lab-Source with value test for the shared service and the two dedicated endpoints. Use X-Latch-Source with value test for RetryLatch and X-Gate-Source with value test for ApprovalGate, AgentReady, LoopBreaker, PayGuard, DeliveryCheck, SurfaceSplit and JobCheck. Use separate disposable keys. The examples set these headers for you.
 
 ## Connections
 
@@ -59,4 +60,5 @@ Use X-Lab-Source with value test for the shared service and the two dedicated en
 - [PayGuard](https://payguard.ansinger.workers.dev/mcp) offers payguard_check and payguard_report. An unpaid GET to example.com normally returns caution because the page is free. No payment is made.
 - [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/mcp) offers deliverycheck_check and deliverycheck_lookup. Accept a response only when commit is true.
 - [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/mcp) offers surfacesplit_check.
+- [JobCheck](https://jobcheck.ansinger.workers.dev/mcp) offers jobcheck_open, jobcheck_deliver, jobcheck_check and jobcheck_record. No key is needed. Accept a result only on pass.
 - AgentInbox needs a separate private X-Lab-Key header for each party. Run `node try.mjs agentinbox` to test encrypted delivery and acknowledgement.

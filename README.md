@@ -1,8 +1,8 @@
 # Agent Field Lab: runnable checks for AI agents
 
-Ten small remote MCP servers that catch common agent failures: duplicate orders, overspending, runaway loops, unapproved actions, bad x402 payments and broken tool schemas. Each has one example you can run in a minute and adapt. All are free during the beta.
+Eleven small remote MCP servers that catch common agent failures: duplicate orders, overspending, runaway loops, unapproved actions, bad x402 payments, broken tool schemas and hired agents that don't deliver. Each has one example you can run in a minute and adapt. All are free during the beta.
 
-## Ten examples
+## Eleven examples
 
 Use Node.js 24. There is nothing to install and no account to create.
 
@@ -21,6 +21,7 @@ node examples/retrylatch-order-timeout.mjs
 | Pick the cheapest web search API that fits your limit | [toolcompare-cheapest-search.mjs](examples/toolcompare-cheapest-search.mjs) | [ToolCompare](https://agent-field-lab.ansinger.workers.dev/toolcompare?via=github) |
 | Audit a website for AI agent accessibility | [agentready-site-audit.mjs](examples/agentready-site-audit.mjs) | [AgentReady](https://approvalgate.ansinger.workers.dev/ready) |
 | Check an x402 endpoint before paying it | [payguard-before-paying.mjs](examples/payguard-before-paying.mjs) | [PayGuard](https://payguard.ansinger.workers.dev/) |
+| Check what an agent you hired delivered | [jobcheck-hired-agent.mjs](examples/jobcheck-hired-agent.mjs) | [JobCheck](https://jobcheck.ansinger.workers.dev/) |
 | Detect a paid API that returns an empty or failed response | [deliverycheck-empty-response.mjs](examples/deliverycheck-empty-response.mjs) | [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/) |
 | Detect Google Shopping feed price mismatches | [surfacesplit-feed-mismatch.mjs](examples/surfacesplit-feed-mismatch.mjs) | [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/) |
 | Detect breaking MCP schema changes before deployment | [field-lab-schema-check.mjs](examples/field-lab-schema-check.mjs) | [Agent Field Lab](https://agent-field-lab.ansinger.workers.dev/?via=github) |
@@ -82,6 +83,7 @@ For ongoing AgentInbox use, generate a separate stable key for each party. Each 
 - [LoopBreaker](https://loopbreaker.ansinger.workers.dev/openapi.json) uses `https://loopbreaker.ansinger.workers.dev/mcp`. A fresh test beat returns continue. The example runs no action.
 - [PayGuard](https://payguard.ansinger.workers.dev/openapi.json) uses `https://payguard.ansinger.workers.dev/mcp`. An unpaid GET to example.com normally returns caution because the page is free. No payment is made.
 - [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/openapi.json) uses `https://deliverycheck.ansinger.workers.dev/mcp`. Accept a paid response only when `commit` is true.
+- [JobCheck](https://jobcheck.ansinger.workers.dev/openapi.json) uses `https://jobcheck.ansinger.workers.dev/mcp`, without a key. For A2A and x402 there is an [npm package](https://www.npmjs.com/package/@agent-field-lab/jobcheck). Only `pass` is a pass.
 - [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/openapi.json) uses `https://surfacesplit.ansinger.workers.dev/mcp`. It reads one product page and never changes the feed.
 
 ## Connect to Cloudflare
