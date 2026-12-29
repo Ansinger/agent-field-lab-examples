@@ -1,0 +1,20 @@
+{
+  "case": "07-criteria-agreed-undetermined",
+  "description": "Criteria were agreed, but the evaluator was given another version, so the outcome is undetermined.",
+  "commitment": {
+    "at": "2026-12-28T11:59:00Z",
+    "criteria_digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+  },
+  "simulated_payment_at": "2026-12-28T12:00:30Z",
+  "original_bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+  "evaluations": [
+    {
+      "by": "evaluator-a",
+      "at": "2026-12-28T12:05:00Z",
+      "comparator": "comparators/required-types-1.1.0.mjs",
+      "criteria": "criteria/exchange-rate-report-1.1.0.json"
+    }
+  ],
+  "reference": "reference/eur-usd-2026-12-28T12-00-00Z.json",
+  "adjudication": null
+}

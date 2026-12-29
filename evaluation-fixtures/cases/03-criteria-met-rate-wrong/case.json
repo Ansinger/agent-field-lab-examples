@@ -1,0 +1,20 @@
+{
+  "case": "03-criteria-met-rate-wrong",
+  "description": "The criteria are met, but the rate differs from the pinned reference.",
+  "commitment": {
+    "at": "2026-12-28T11:59:00Z",
+    "criteria_digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+  },
+  "simulated_payment_at": "2026-12-28T12:00:30Z",
+  "original_bytes_digest": "sha256:820493806460bb6c79d11db7aaa8e7b84e12e47388def11bae5868ae53ca7b36",
+  "evaluations": [
+    {
+      "by": "evaluator-a",
+      "at": "2026-12-28T12:05:00Z",
+      "comparator": "comparators/required-types-1.1.0.mjs",
+      "criteria": "criteria/exchange-rate-report-1.0.0.json"
+    }
+  ],
+  "reference": "reference/eur-usd-2026-12-28T12-00-00Z.json",
+  "adjudication": null
+}

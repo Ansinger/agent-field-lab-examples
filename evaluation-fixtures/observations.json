@@ -1,0 +1,449 @@
+{
+  "format": "evaluation-fixtures/1",
+  "canonicalization": "RFC 8785",
+  "cases": [
+    {
+      "case": "01-recovered-criteria-met",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "byte_identical": true,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e",
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.0.0",
+              "digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "pass",
+            "reasons": []
+          }
+        ],
+        "evaluations_agree": true,
+        "adjudication": null,
+        "effective": {
+          "outcome": "pass",
+          "decided_by": "evaluator-a"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "correct",
+        "delivered_rate": 1.25,
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    },
+    {
+      "case": "02-recovered-criteria-not-met",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:50904a0699ba91bddfadd5247ff6b05e80bb88ce611ded4772c67949dc0e1e6d",
+          "canonical_digest": "sha256:90e3d83220969ac648b5db1025f47a950da02ff79337a2373d42ae68c0ac3a18"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:50904a0699ba91bddfadd5247ff6b05e80bb88ce611ded4772c67949dc0e1e6d",
+          "canonical_digest": "sha256:90e3d83220969ac648b5db1025f47a950da02ff79337a2373d42ae68c0ac3a18"
+        },
+        "byte_identical": true,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e",
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:50904a0699ba91bddfadd5247ff6b05e80bb88ce611ded4772c67949dc0e1e6d",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.0.0",
+              "digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "fail",
+            "reasons": [
+              "missing:source"
+            ]
+          }
+        ],
+        "evaluations_agree": true,
+        "adjudication": null,
+        "effective": {
+          "outcome": "fail",
+          "decided_by": "evaluator-a"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "correct",
+        "delivered_rate": 1.25,
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    },
+    {
+      "case": "03-criteria-met-rate-wrong",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:820493806460bb6c79d11db7aaa8e7b84e12e47388def11bae5868ae53ca7b36",
+          "canonical_digest": "sha256:3e65c3512a43e93a8687bf8d8abbee597ca0083df4dc5a7e297104bad134de67"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:820493806460bb6c79d11db7aaa8e7b84e12e47388def11bae5868ae53ca7b36",
+          "canonical_digest": "sha256:3e65c3512a43e93a8687bf8d8abbee597ca0083df4dc5a7e297104bad134de67"
+        },
+        "byte_identical": true,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e",
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:820493806460bb6c79d11db7aaa8e7b84e12e47388def11bae5868ae53ca7b36",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.0.0",
+              "digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "pass",
+            "reasons": []
+          }
+        ],
+        "evaluations_agree": true,
+        "adjudication": null,
+        "effective": {
+          "outcome": "pass",
+          "decided_by": "evaluator-a"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "incorrect",
+        "delivered_rate": 1.52,
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    },
+    {
+      "case": "04-no-criteria-agreed",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "byte_identical": true,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": null,
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+            "criteria_supplied": null,
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "not_evaluated",
+            "reasons": [
+              "no_criteria_agreed"
+            ]
+          }
+        ],
+        "evaluations_agree": true,
+        "adjudication": null,
+        "effective": {
+          "outcome": "not_evaluated",
+          "decided_by": "evaluator-a"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "correct",
+        "delivered_rate": 1.25,
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    },
+    {
+      "case": "05-evaluations-disagree",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:2c9ab70606aff18d578b51766df76ef2053c6178f50ccd8e82c03eea2ee5ebda",
+          "canonical_digest": "sha256:e9603a0c9140f6bf90287e9fe9932bd69bf0dc0f345799223546374efdc1fd2d"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:2c9ab70606aff18d578b51766df76ef2053c6178f50ccd8e82c03eea2ee5ebda",
+          "canonical_digest": "sha256:e9603a0c9140f6bf90287e9fe9932bd69bf0dc0f345799223546374efdc1fd2d"
+        },
+        "byte_identical": true,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e",
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:2c9ab70606aff18d578b51766df76ef2053c6178f50ccd8e82c03eea2ee5ebda",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.0.0",
+              "digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.0.0",
+              "digest": "sha256:c67a8ef2b3791e29f2a947c1e006b29f9ce6f9a931135957f5702cc5d90b752c"
+            },
+            "outcome": "pass",
+            "reasons": []
+          },
+          {
+            "by": "evaluator-b",
+            "at": "2026-12-28T13:05:00Z",
+            "artifact_bytes_digest": "sha256:2c9ab70606aff18d578b51766df76ef2053c6178f50ccd8e82c03eea2ee5ebda",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.0.0",
+              "digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "fail",
+            "reasons": [
+              "wrong_type:rate"
+            ]
+          }
+        ],
+        "evaluations_agree": false,
+        "adjudication": {
+          "by": "person-1",
+          "at": "2026-12-28T14:00:00Z",
+          "outcome": "fail",
+          "note": "The criteria say number, and the delivered rate is a string.",
+          "evaluation_digests": [
+            "sha256:41bdaa14dd01a333fd87cac0f566aa639339de58a78b70b44d03659110a08628",
+            "sha256:dce74deccb4aa7fcc987d61619a877cc6ff0b3b6803a6b87a0b449233b199a45"
+          ]
+        },
+        "effective": {
+          "outcome": "fail",
+          "decided_by": "person-1"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "correct",
+        "delivered_rate": "1.25",
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    },
+    {
+      "case": "06-same-content-other-bytes",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:ddd6d3b7ae4bc926ed50305c1510fa59db58219d6c72403efae5548a250f1e6c",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "byte_identical": false,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e",
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:ddd6d3b7ae4bc926ed50305c1510fa59db58219d6c72403efae5548a250f1e6c",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.0.0",
+              "digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "pass",
+            "reasons": []
+          }
+        ],
+        "evaluations_agree": true,
+        "adjudication": null,
+        "effective": {
+          "outcome": "pass",
+          "decided_by": "evaluator-a"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "correct",
+        "delivered_rate": 1.25,
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    },
+    {
+      "case": "07-criteria-agreed-undetermined",
+      "settlement": {
+        "outcome": "not_observed",
+        "reason": "synthetic_fixture"
+      },
+      "delivery_integrity": {
+        "original": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "recovered": {
+          "bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+          "canonical_digest": "sha256:3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+        },
+        "byte_identical": true,
+        "canonical_identical": true
+      },
+      "agreement_compliance": {
+        "criteria_digest_committed": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e",
+        "committed_at": "2026-12-28T11:59:00Z",
+        "evaluations": [
+          {
+            "by": "evaluator-a",
+            "at": "2026-12-28T12:05:00Z",
+            "artifact_bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+            "criteria_supplied": {
+              "id": "exchange-rate-report",
+              "version": "1.1.0",
+              "digest": "sha256:c7177aa1e198394886af0a52f08aed22e33b50aae213aa12a5629d848e521c00"
+            },
+            "comparator": {
+              "id": "required-types",
+              "version": "1.1.0",
+              "digest": "sha256:39c19d84c300c36ca0a6fd17727fb130cbc381f04aaf395e53ea989c41b5b4e9"
+            },
+            "outcome": "undetermined",
+            "reasons": [
+              "criteria_differ_from_commitment"
+            ]
+          }
+        ],
+        "evaluations_agree": true,
+        "adjudication": null,
+        "effective": {
+          "outcome": "undetermined",
+          "decided_by": "evaluator-a"
+        }
+      },
+      "semantic_correctness": {
+        "outcome": "correct",
+        "delivered_rate": 1.25,
+        "reference": {
+          "id": "synthetic-eur-usd",
+          "digest": "sha256:fa5c416a12c4b1763062872f20d51cad66d8b4a9d9edea620d9d78d0dc6b776b",
+          "observed_at": "2026-12-28T12:00:00Z",
+          "rate": 1.25,
+          "tolerance": 0.005
+        }
+      }
+    }
+  ]
+}

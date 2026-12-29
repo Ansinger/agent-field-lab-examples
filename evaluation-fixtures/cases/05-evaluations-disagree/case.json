@@ -1,0 +1,31 @@
+{
+  "case": "05-evaluations-disagree",
+  "description": "Two comparator versions disagree about the same artifact, and a person decides. All three records are kept.",
+  "commitment": {
+    "at": "2026-12-28T11:59:00Z",
+    "criteria_digest": "sha256:b977ffe6fdb045853623199001835b89720f3cadc0941ef95e3f3198e7350f3e"
+  },
+  "simulated_payment_at": "2026-12-28T12:00:30Z",
+  "original_bytes_digest": "sha256:2c9ab70606aff18d578b51766df76ef2053c6178f50ccd8e82c03eea2ee5ebda",
+  "evaluations": [
+    {
+      "by": "evaluator-a",
+      "at": "2026-12-28T12:05:00Z",
+      "comparator": "comparators/required-types-1.0.0.mjs",
+      "criteria": "criteria/exchange-rate-report-1.0.0.json"
+    },
+    {
+      "by": "evaluator-b",
+      "at": "2026-12-28T13:05:00Z",
+      "comparator": "comparators/required-types-1.1.0.mjs",
+      "criteria": "criteria/exchange-rate-report-1.0.0.json"
+    }
+  ],
+  "reference": "reference/eur-usd-2026-12-28T12-00-00Z.json",
+  "adjudication": {
+    "by": "person-1",
+    "at": "2026-12-28T14:00:00Z",
+    "outcome": "fail",
+    "note": "The criteria say number, and the delivered rate is a string."
+  }
+}
