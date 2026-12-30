@@ -30,13 +30,23 @@ The check runs after payment. It cannot stop or return a payment. If JobCheck ca
 
 ### Check only one part of a response
 
-`checkedFetch` checks the whole response. If the seller's receipt covers one part, such as `result`, take that part out yourself and check it with `open` and `check`. The fingerprint in the record is then the SHA-256 of that part as JSON with sorted keys and no spaces, so you can compare it with the receipt. Note which part you checked, because the record does not say.
+`checkedFetch` checks the whole response. If the seller's receipt covers one part, such as `result`, set `part` (package version 0.2.0 or later):
+
+```js
+const buy=checkedFetch(check,wrapFetchWithPayment(fetch,wallet),{expect:()=>({fields:["city"]}),part:"result"});
+```
+
+Only that part is checked, and a missing part is never a pass. The fingerprint in the record is the SHA-256 of that part as JSON with sorted keys and no spaces, or of the text itself if it is text, so you can compare it with the receipt. The seller reads the name of the part from the `x-job-check-part` header. Note which part you checked, because the record does not say.
 
 ### Which payment, and which came first
 
-The record does not name the payment. If a seller returns the same answer twice, one pass fits both purchases. `opened_at` is JobCheck's own clock.
+The record names the payment if you send one. In a direct call, add `payment` to the check: 8 to 128 letters, digits, `:`, `_` or `-`, such as the transaction ID or the nonce you signed. With the package, version 0.2.0 or later, set `payment:true` to use the transaction ID from the seller's response, or pass a function that returns your own reference.
 
-If your payment code lets you choose the nonce of an EIP-3009 payment, both can be solved. Open the job first, then sign the payment with this nonce:
+It appears in the record as `hirer_reported.payment` and is covered by the signature. It cannot be added or changed after the check. JobCheck does not look the payment up, so a reader has to do that. Without it, one pass fits two purchases if a seller returns the same answer twice.
+
+The reference links the record to a payment that may be public. Leave it out if you don't want that.
+
+`opened_at` is JobCheck's own clock. If your payment code lets you choose the nonce of an EIP-3009 payment, you can also show that the terms came first. Open the job, then sign the payment with this nonce:
 
 ```text
 nonce = SHA-256(job + ":" + terms_sha256)
@@ -54,7 +64,7 @@ if(job&&token)await fetch("https://jobcheck.ansinger.workers.dev/v1/deliver",{me
   signal:AbortSignal.timeout(3000),headers:{"content-type":"application/json"},body:JSON.stringify({job,token,sha256})}).catch(()=>{});
 ```
 
-`sha256` is the SHA-256 of the exact response body, as 64 lowercase hex characters. If the buyer checks only one part, register that same part. If the two fingerprints differ, the verdict is `unclear`. If JobCheck cannot be reached, send your response anyway.
+`sha256` is the SHA-256 of the exact response body, as 64 lowercase hex characters. If the buyer sends `x-job-check-part`, register that part of the JSON response instead: as JSON with sorted keys and no spaces, or as the text itself if it is text. If the two fingerprints differ, the verdict is `unclear`. If JobCheck cannot be reached, send your response anyway.
 
 ## A2A extension, version 1
 
@@ -84,9 +94,11 @@ This page is the public description of the A2A extension that the npm package im
 
 ```json
 {"v":1,"issuer":"…","job":"…","terms_sha256":"…","deadline":null,"opened_at":0,
- "worker_reported":{"sha256":"…","at":0},"hirer_reported":{"outcome":"result","sha256":"…"},
- "verdict":"pass","reasons":["fields_present"],"decided_by":"check","decided_at":0}
+ "worker_reported":{"sha256":"…","at":0},"hirer_reported":{"outcome":"result","sha256":"…","payment":"…"},
+ "verdict":"pass","reasons":["fields_present"],"decided_by":"check","decided_at":0,"rules_version":1}
 ```
+
+`payment` is there only if the hiring agent sent one. `rules_version` is missing in records checked before 30 December 2026. If a person decided an unclear job, `first_check` holds the first verdict and its time.
 
 The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON with sorted keys and no spaces. The public key is at [/.well-known/jobcheck-key.json](https://jobcheck.ansinger.workers.dev/.well-known/jobcheck-key.json). A saved record can be verified without calling JobCheck again.
 
@@ -94,6 +106,6 @@ The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON w
 
 - The record shows what each side reported and when. It does not prove that a report is true.
 - The check itself runs on our service. Only the record can be verified offline.
-- The expectation and the result are sent to the service, compared and discarded. It stores fingerprints, times, the verdict and reason codes for 90 days. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
+- The expectation and the result are sent to the service, compared and discarded. It stores fingerprints, times, the verdict, reason codes, the version of the checking rules and the payment reference if you send one, for 90 days. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
 
 The npm package is under the MIT licence.
