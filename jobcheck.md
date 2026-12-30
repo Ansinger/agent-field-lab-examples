@@ -207,6 +207,7 @@ if(offer)await worker.deliver(offer,await bundle(offer.expect,{checklist,reviewe
 - There is one verdict for the whole task. The signed record says `fields_missing`, but not which item. Only the hiring agent sees `details`.
 - `fields` only checks that an item is there, so an item that holds an error message still counts. Use a `schema` with a property per item to check what is in it.
 - Two artifacts for one item, one part for two items, or a link instead of content gives `unclear`.
+- If an item is not found but something arrived that matches no item, version 0.4.2 or later gives `unclear`, because it may be that item. Name what you know is not a deliverable, such as a log, in `ignore:"log"`: an artifact's name, or a rule like those in `items`. Version 0.4.1 gives `fail` here.
 - If `items` and `expect` do not name the same things, the verdict is `unchecked`.
 
 ## Independent tests
