@@ -56,7 +56,9 @@ The payment then points to one job and one set of terms, and the terms existed b
 
 ### Whose terms they are
 
-The buyer opens the job, so the terms are the buyer's. The record shows that they were fixed at the start. It does not show that the seller agreed to them. A `fail` means that the result did not meet those recorded terms. Whether the seller broke its own promise is a separate question.
+The buyer opens the job, so the terms are the buyer's. The record shows that they were fixed at the start. On its own, that does not show that the seller agreed to them. A `fail` means that the result did not meet those recorded terms. Whether the seller broke its own promise is a separate question.
+
+Since version 0.4.0 the seller can confirm the terms before it delivers. The record then has `worker_accepted` with the time. `null` means that the seller did not confirm. A missing field means that the job is older. The buyer also holds the seller's token, so only a confirmation signed with a key you already know as the seller's shows who agreed.
 
 You can keep the two apart. Open one job with exactly the terms the seller published, and a second job for anything you require on top. A seller can publish the fingerprint of its own terms, so a reader can compare it with `terms_sha256` in the first record. It is the SHA-256 of the whole `expect` object, for example `{"schema":{…}}`, as RFC 8785 JSON. A published fingerprint only counts as the seller's promise if the reader can show that the seller published or signed it before the payment.
 
@@ -71,6 +73,20 @@ if(job&&token)await fetch("https://jobcheck.ansinger.workers.dev/v1/deliver",{me
 ```
 
 `sha256` is the SHA-256 of the exact response body, as 64 lowercase hex characters. If the buyer sends `x-job-check-part`, register that part of the JSON response instead: as JSON with sorted keys and no spaces, or as the text itself if it is text. If the two fingerprints differ, the verdict is `unclear`. If JobCheck cannot be reached, send your response anyway.
+
+### Confirm the terms first (optional)
+
+Before you deliver, post `{job, token, terms_sha256, rules_version}` to `/v1/accept`. In an x402 shop you can do that when the first, unpaid request arrives. Use the fingerprint of the terms you published, not one you received. If the buyer asks for anything else, the answer is `terms_differ` and nothing is confirmed. You can then still deliver without confirming. The current `rules_version` is 1.
+
+With the package, version 0.4.0 or later:
+
+```js
+await check.accept({job,token,expect:myPublishedTerms},keys);
+```
+
+`keys` is optional: your own Ed25519 key pair. Without the package, send `key` (the public key) and `signature` as lowercase hex. The signature covers four lines, separated by newlines: `jobcheck-accept/v1`, the job, `terms_sha256` and `rules_version`. A reader who knows your public key can check it with `verifyAcceptance(record,yourPublicKey)`.
+
+A confirmation cannot be undone, or added after the delivery. If someone else has already signed for the job, the answer is `already_accepted`. Do not start that job.
 
 ## A2A extension, version 1
 
@@ -128,7 +144,7 @@ If a person decides an unclear job, `decided_by` becomes `person` and the codes 
 **Signed record.** Both agents can read the same record for 90 days:
 
 ```json
-{"v":1,"issuer":"…","job":"…","terms_sha256":"…","deadline":null,"opened_at":0,
+{"v":1,"issuer":"…","job":"…","terms_sha256":"…","deadline":null,"opened_at":0,"worker_accepted":null,
  "worker_reported":{"sha256":"…","submitted":"digest_only","representation":"rfc8785_json","representation_source":"declared","at":0},
  "hirer_reported":{"outcome":"result","sha256":"…","submitted":"content","representation":"rfc8785_json","representation_source":"observed","payment":"…"},
  "verdict":"pass","reasons":["fields_present"],"decided_by":"check","decided_at":0,"rules_version":1,"opened_rules_version":1}
@@ -144,7 +160,7 @@ Beside each fingerprint, the record keeps what JobCheck saw apart from what a pa
 
 If you send only a hash, add `representation` to say what it covers. Without it, the record says `unknown`, also when both fingerprints match. The signature shows that JobCheck recorded a declaration, not that the declaration is true.
 
-`terms_sha256` always covers the terms as RFC 8785 JSON. `opened_rules_version` shows that the checking rules were fixed when the job was opened. The working agent can see the version in the offer, but the record does not prove that it agreed. Records from before version 0.3.0 have none of these fields.
+`terms_sha256` always covers the terms as RFC 8785 JSON. `opened_rules_version` shows that the checking rules were fixed when the job was opened. The working agent can see the version in the offer, and `worker_accepted` shows whether it confirmed them. Records from before version 0.3.0 have none of these fields.
 
 `payment` is there only if the hiring agent sent one. `rules_version` is missing in records checked before 30 December 2026. If a person decided an unclear job, `first_check` holds the first verdict and its time.
 
