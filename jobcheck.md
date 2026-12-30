@@ -105,7 +105,7 @@ The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON w
 ## What it does not prove
 
 - The record shows what each side reported and when. It does not prove that a report is true.
-- The check itself runs on our service. Only the record can be verified offline.
+- The check itself runs on our service. You can verify the record offline and [repeat its verdict](jobcheck-rules/README.md) with the terms and the result you kept. That does not show which code the service ran.
 - The expectation and the result are sent to the service, compared and discarded. It stores fingerprints, times, the verdict, reason codes, the version of the checking rules and the payment reference if you send one, for 90 days. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
 
 The npm package is under the MIT licence.

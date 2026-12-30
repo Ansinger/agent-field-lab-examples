@@ -1,0 +1,56 @@
+{
+  "expect": {
+    "schema": {
+      "type": "object",
+      "required": [
+        "pair",
+        "rate",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "pair": {
+          "type": "string"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "result": {
+    "pair": "EUR/USD",
+    "rate": 1.25,
+    "observed_at": "2026-12-28T12:00:00Z"
+  },
+  "signed": {
+    "record": {
+      "v": 1,
+      "issuer": "https://jobcheck.ansinger.workers.dev",
+      "job": "74112bf0fc5ed9ddeb4dff51a878bbc8",
+      "terms_sha256": "533e14a31dc127c5356fefae96d01fedea4cd89885347008942b8e601caa39b0",
+      "deadline": null,
+      "opened_at": 1798617825,
+      "worker_reported": null,
+      "hirer_reported": {
+        "outcome": "result",
+        "sha256": "90e3d83220969ac648b5db1025f47a950da02ff79337a2373d42ae68c0ac3a18"
+      },
+      "verdict": "fail",
+      "reasons": [
+        "schema_mismatch"
+      ],
+      "decided_by": "check",
+      "decided_at": 1798617826,
+      "rules_version": 1
+    },
+    "signature": "0a79c103511342a9035beba3820c9324a3de3c2dcfe4c06f0e4b52be6e0da8e886f2e2524123432696a3edaac78b5b75a55f154140fdfe912b4770f98988dd01",
+    "key": "3dee8b353ca95863da3465d1207d7f08e7b7222631692d26a81f3e1f57b9ecf1"
+  }
+}
