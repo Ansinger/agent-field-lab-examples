@@ -54,6 +54,12 @@ nonce = SHA-256(job + ":" + terms_sha256)
 
 The payment then points to one job and one set of terms, and the terms existed before it. This is a suggestion that has not been tried with a real payment yet. The standard `@x402/evm` client picks a random nonce, so it cannot do this.
 
+### Whose terms they are
+
+The buyer opens the job, so the terms are the buyer's. The record shows that they were fixed at the start. It does not show that the seller agreed to them. A `fail` means that the result did not meet those recorded terms. Whether the seller broke its own promise is a separate question.
+
+You can keep the two apart. Open one job with exactly the terms the seller published, and a second job for anything you require on top. A seller can publish the fingerprint of its own terms, so a reader can compare it with `terms_sha256` in the first record. It is the SHA-256 of the whole `expect` object, for example `{"schema":{…}}`, as RFC 8785 JSON. A published fingerprint only counts as the seller's promise if the reader can show that the seller published or signed it before the payment.
+
 ## If you sell
 
 Your side of the record is empty unless you report it. A buyer that uses `checkedFetch` sends the header `x-job-check: <job>.<token>`. Before you send the response, register its fingerprint:
@@ -86,7 +92,7 @@ This page is the public description of the A2A extension that the npm package im
 
 | Verdict | Meaning |
 | --- | --- |
-| `pass` | The agreed result arrived |
+| `pass` | The result matches the terms in `expect` |
 | `fail` | It did not: for example fields are missing, the schema does not match, or the result is empty |
 | `unclear` | It could not be decided, or the two agents contradict each other. A person decides |
 
