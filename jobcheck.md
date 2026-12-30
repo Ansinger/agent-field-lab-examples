@@ -62,6 +62,28 @@ Since version 0.4.0 the seller can confirm the terms before it delivers. The rec
 
 You can keep the two apart. Open one job with exactly the terms the seller published, and a second job for anything you require on top. A seller can publish the fingerprint of its own terms, so a reader can compare it with `terms_sha256` in the first record. It is the SHA-256 of the whole `expect` object, for example `{"schema":{…}}`, as RFC 8785 JSON. A published fingerprint only counts as the seller's promise if the reader can show that the seller published or signed it before the payment.
 
+### Compare a value with an agreed source (optional)
+
+A shape check passes a wrong number. Since version 0.5.0 you can also name a source when you open the job. JobCheck reads that public address once, at the check, and compares one value:
+
+```js
+const day="2026-12-28";
+const expect={fields:["pair","rate"],source:{
+  // The European Central Bank's euro rate in dollars for one day. Any public https address that answers with JSON works.
+  url:`https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=${day}&endPeriod=${day}&format=jsondata&detail=dataonly`,
+  value:"dataSets.0.series.0:0:0:0:0.observations.0.0", // where the value is in that answer
+  field:"rate",                                         // where it is in the result
+  within:{percent:0.5}                                  // or {amount:0.01}; leave out if it must be equal
+}};
+```
+
+- The source is part of the terms, so it is covered by `terms_sha256` and cannot change after the job is opened.
+- `source_matches` means that the two values agree. It does not mean that the source is right.
+- If the source does not answer or has no such value, the job is `unclear`, never `fail`. Send the same check again after a minute, for up to 7 days, or let a person decide. The European Central Bank has no rate for a weekend or bank holiday.
+- Use an address with a fixed date if the value changes over time.
+- Never put a key in the address, because the other side sees it. Check that the source allows this use.
+- JobCheck does not follow redirects, and reads up to 256 KB.
+
 ## If you sell
 
 Your side of the record is empty unless you report it. A buyer that uses `checkedFetch` sends the header `x-job-check: <job>.<token>`. Before you send the response, register its fingerprint:
@@ -76,7 +98,7 @@ if(job&&token)await fetch("https://jobcheck.ansinger.workers.dev/v1/deliver",{me
 
 ### Confirm the terms first (optional)
 
-Before you deliver, post `{job, token, terms_sha256, rules_version}` to `/v1/accept`. In an x402 shop you can do that when the first, unpaid request arrives. Use the fingerprint of the terms you published, not one you received. If the buyer asks for anything else, the answer is `terms_differ` and nothing is confirmed. You can then still deliver without confirming. The current `rules_version` is 1.
+Before you deliver, post `{job, token, terms_sha256, rules_version}` to `/v1/accept`. In an x402 shop you can do that when the first, unpaid request arrives. Use the fingerprint of the terms you published, not one you received. If the buyer asks for anything else, the answer is `terms_differ` and nothing is confirmed. You can then still deliver without confirming. The `rules_version` is 1, or 2 if the terms name a source.
 
 With the package, version 0.4.0 or later:
 
@@ -109,7 +131,7 @@ This page is the public description of the A2A extension that the npm package im
 {"job":"<job id>","token":"<token for the working agent>","expect":{"fields":["city","temp_c"]}}
 ```
 
-`expect` has one of `fields` (required names, with a dot for a nested field), `schema` (JSON Schema) or `sha256` (a file's fingerprint), and optionally `deadline` in Unix seconds. It cannot change after the job is opened.
+`expect` has one of `fields` (required names, with a dot for a nested field), `schema` (JSON Schema) or `sha256` (a file's fingerprint), and optionally a `source` and a `deadline` in Unix seconds. It cannot change after the job is opened.
 
 **Delivery.** Before it sends its result, the working agent posts `{job, token, sha256}` to `/v1/deliver`. The fingerprint is the SHA-256 of the bytes, of text as UTF-8, or of a JSON value with sorted keys and no spaces. Register the final version only: an artifact can still be replaced while the task runs, but the first registration stands. An agent that ignores the offer can still do the job.
 
@@ -123,16 +145,18 @@ The package attaches the verdict to the metadata of the result, under the same i
 | `fail` | It did not: for example fields are missing, the schema does not match, or the result is empty |
 | `unclear` | It could not be decided, or the two agents contradict each other. A person decides |
 
-**Reason codes.** The record gives the reasons as codes. This is the complete list for `rules_version` 1. A code is only added, removed or given another meaning together with a new version number.
+**Reason codes.** The record gives the reasons as codes. This is the complete list. The codes that start with `source_` belong to `rules_version` 2, which is only used for a job that names a source. All others are the same in both versions. A code is only added, removed or given another meaning together with a new version number.
 
 | Verdict | Code | Meaning |
 | --- | --- | --- |
 | `pass` | `fields_present` | All agreed fields are there |
 | `pass` | `schema_matches` | The result fits the agreed schema |
 | `pass` | `file_matches` | The file has the agreed fingerprint |
+| `pass` | `source_matches` | The value agrees with the agreed source |
 | `fail` | `fields_missing` | An agreed field is missing or empty |
 | `fail` | `schema_mismatch` | The result does not fit the agreed schema |
 | `fail` | `file_differs` | The file has another fingerprint |
+| `fail` | `source_differs` | The value does not agree with the agreed source |
 | `fail` | `empty` | The result is empty |
 | `fail` | `error_in_result` | The result is an error message |
 | `fail` | `late` | The working agent registered its delivery after the deadline |
@@ -145,8 +169,10 @@ The package attaches the verdict to the metadata of the result, under the same i
 | `unclear` | `arrival_time_unproven` | Checked after the deadline, and nothing shows when the result arrived |
 | `unclear` | `empty_list` | The result is an empty list, which may be a correct answer |
 | `unclear` | `nothing_to_compare` | Only a deadline was agreed, so there is no content to check |
+| `unclear` | `source_unavailable` | The agreed source could not be read |
+| `unclear` | `source_value_missing` | The source answered, but without a usable value at the agreed place |
 
-A record can hold two codes, one for the content and one for the time, such as `schema_matches` and `late`. The verdict is then `fail` if either is a fail, and otherwise `unclear` if either is unclear.
+A record can hold several codes, for the content, the source and the time, such as `schema_matches` and `late`. The verdict is then `fail` if either is a fail, and otherwise `unclear` if either is unclear.
 
 If a person decides an unclear job, `decided_by` becomes `person` and the codes stay those of the check. If nobody answers, the job stays `unclear`. The record has no separate code for that.
 
@@ -172,6 +198,14 @@ If you send only a hash, add `representation` to say what it covers. Without it,
 `terms_sha256` always covers the terms as RFC 8785 JSON. `opened_rules_version` shows that the checking rules were fixed when the job was opened. The working agent can see the version in the offer, and `worker_accepted` shows whether it confirmed them. Records from before version 0.3.0 have none of these fields.
 
 `payment` is there only if the hiring agent sent one. `rules_version` is missing in records checked before 30 December 2026. If a person decided an unclear job, `first_check` holds the first verdict and its time.
+
+A job that names a source also has `source` in its record, once JobCheck tried to read it:
+
+```json
+{"host":"data-api.ecb.europa.eu","read_at":0,"content_sha256":"…","value":1.0677,"delivered":1.07,"within":{"percent":0.5}}
+```
+
+`value` is what the source said and `delivered` is what the result said. `content_sha256` covers the source's whole answer. The record has the host only: the full address is covered by `terms_sha256`. If an unavailable source was tried again, `first_check` holds the first verdict, its reasons and its time.
 
 The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON with sorted keys and no spaces. The public key is at [/.well-known/jobcheck-key.json](https://jobcheck.ansinger.workers.dev/.well-known/jobcheck-key.json). A saved record can be verified without calling JobCheck again.
 
@@ -226,12 +260,12 @@ Their limits:
 - They could not check whether the upgraded service still returns an old record unchanged, because they had discarded the tokens. We checked that ourselves with our own test records. That is not an independent check.
 - The record alone cannot show which code ran, or who is behind the tokens.
 
-Version 0.4.0, with the worker's confirmation of the terms, has not been tested independently yet.
+Version 0.4.0, with the worker's confirmation of the terms, and version 0.5.0, with agreed sources, are not covered by these two reports.
 
 ## What it does not prove
 
 - The record shows what each side reported and when. It does not prove that a report is true.
 - The check itself runs on our service. You can verify the record offline and [repeat its verdict](jobcheck-rules/README.md) with the terms and the result you kept. That does not show which code the service ran.
-- The expectation and the result are sent to the service, compared and discarded. It stores fingerprints, times, the verdict, reason codes, the version of the checking rules and the payment reference if you send one, for 90 days. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
+- The expectation and the result are sent to the service, compared and discarded. It stores fingerprints, times, the verdict, reason codes, the version of the checking rules and the payment reference if you send one, for 90 days. For a job with a source it also stores the host name, the two compared values and the allowed difference. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
 
 The npm package is under the MIT licence.
