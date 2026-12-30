@@ -1,0 +1,68 @@
+{
+  "expect": {
+    "fields": [
+      "pair",
+      "rate"
+    ],
+    "source": {
+      "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2026-12-28&endPeriod=2026-12-28&format=jsondata&detail=dataonly",
+      "value": "dataSets.0.series.0:0:0:0:0.observations.0.0",
+      "field": "rate",
+      "within": {
+        "percent": 0.5
+      }
+    }
+  },
+  "result": {
+    "pair": "EUR/USD",
+    "rate": 1.07
+  },
+  "signed": {
+    "record": {
+      "v": 1,
+      "issuer": "https://jobcheck.ansinger.workers.dev",
+      "job": "3c0619b28841657f1766d07d929d2d83",
+      "terms_sha256": "245cadab39fba8169d8c5a9eac993d37ea85dd5f24c3dde7ead8e84c90b8bd76",
+      "deadline": null,
+      "opened_at": 1798649596,
+      "worker_accepted": {
+        "at": 1798649597
+      },
+      "worker_reported": {
+        "sha256": "cdce5a1b637a13a80a81a7517bbc62a858e4fb3f20b21f52a059aa76b1e476af",
+        "submitted": "digest_only",
+        "representation": "rfc8785_json",
+        "representation_source": "declared",
+        "at": 1798649597
+      },
+      "hirer_reported": {
+        "outcome": "result",
+        "sha256": "cdce5a1b637a13a80a81a7517bbc62a858e4fb3f20b21f52a059aa76b1e476af",
+        "submitted": "content",
+        "representation": "rfc8785_json",
+        "representation_source": "observed"
+      },
+      "verdict": "pass",
+      "reasons": [
+        "fields_present",
+        "source_matches"
+      ],
+      "decided_by": "check",
+      "decided_at": 1798649598,
+      "rules_version": 2,
+      "opened_rules_version": 2,
+      "source": {
+        "host": "data-api.ecb.europa.eu",
+        "read_at": 1798649598,
+        "content_sha256": "6ec923349c77b180947bdca354bdd2bc988eb96d98bfe6607c330e0ee497c192",
+        "value": 1.0677,
+        "delivered": 1.07,
+        "within": {
+          "percent": 0.5
+        }
+      }
+    },
+    "signature": "bd0dc33966a97fe68f176d77fbbe7d792e2eed97f70b286d69d9c73ab9151698240a810f64410b87bea868a90a2d6e9ed6a8a5b3552e2c254b21363bbe00a00b",
+    "key": "3dee8b353ca95863da3465d1207d7f08e7b7222631692d26a81f3e1f57b9ecf1"
+  }
+}
