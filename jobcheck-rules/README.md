@@ -26,7 +26,7 @@ Each one is a real signed record of the live service, made with the invented exc
 | `3-shape-matches-rate-wrong` | pass | The rate is wrong, but JobCheck only checks the agreed shape |
 | `4-reports-differ` | unclear | The two sides report different fingerprints |
 
-Sample 3 was sent as text, so its fingerprint covers the exact bytes. The others were sent as JSON, so theirs covers the JSON with sorted keys and no spaces. These samples are from version 0.2.0, which did not say so in the record. Since 0.3.0 the record names it in `sha256_of`.
+Sample 3 was sent as text, so its fingerprint covers the exact bytes. The others were sent as JSON, so theirs covers the JSON with sorted keys and no spaces. These samples are from version 0.2.0, which did not say so in the record. Since 0.3.0 the record names it in `representation`.
 
 ## What a matching replay shows
 

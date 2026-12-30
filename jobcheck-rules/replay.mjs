@@ -18,9 +18,10 @@ export function replay({expect,result,signed}){
   const line=(name,ok,note="")=>lines.push({name,ok,note});
   line("signature",verify(null,Buffer.from("jobcheck/v1\n"+canonical(r)),publicKey,Buffer.from(signed.signature,"hex")));
   line("terms",fingerprint(expect)===r.terms_sha256);
-  // Since 0.3.0 the record names what the fingerprint covers.
+  // Since 0.3.0 the record names what the fingerprint covers. Only what JobCheck observed can be compared with the kept input.
   const form=typeof result==="string"?"utf8_text":"rfc8785_json";
-  if(result!==undefined)line("result",fingerprint(result)===reported.sha256&&(reported.sha256_of??form)===form,reported.sha256_of??"");
+  if(result!==undefined)line("result",fingerprint(result)===reported.sha256&&(reported.representation_source!=="observed"||reported.representation===form),
+    reported.representation?reported.representation+", "+reported.representation_source:"");
   else line("result",reported.outcome!=="result"||expect.sha256!==undefined,"nothing to compare: only a fingerprint or no result was reported");
   if(r.rules_version!==RULES_VERSION)line("verdict",false,"the record names rules_version "+(r.rules_version??"none")+", these are version "+RULES_VERSION);
   else{

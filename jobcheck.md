@@ -94,22 +94,32 @@ This page is the public description of the A2A extension that the npm package im
 
 ```json
 {"v":1,"issuer":"…","job":"…","terms_sha256":"…","deadline":null,"opened_at":0,
- "worker_reported":{"sha256":"…","sha256_of":"not_observed","at":0},
- "hirer_reported":{"outcome":"result","sha256":"…","sha256_of":"rfc8785_json","payment":"…"},
+ "worker_reported":{"sha256":"…","submitted":"digest_only","representation":"rfc8785_json","representation_source":"declared","at":0},
+ "hirer_reported":{"outcome":"result","sha256":"…","submitted":"content","representation":"rfc8785_json","representation_source":"observed","payment":"…"},
  "verdict":"pass","reasons":["fields_present"],"decided_by":"check","decided_at":0,"rules_version":1,"opened_rules_version":1}
 ```
 
-`sha256_of` says what a fingerprint covers:
+Beside each fingerprint, the record keeps what JobCheck saw apart from what a party said:
 
-- `rfc8785_json`: the JSON value in the form of RFC 8785, with sorted keys and no spaces
-- `utf8_text`: the text as JobCheck received it, as UTF-8
-- `not_observed`: only a hash was sent, so JobCheck did not see the content
+| Field | Values |
+| --- | --- |
+| `submitted` | `content`, or `digest_only` when only a hash was sent |
+| `representation` | What the hash covers: `rfc8785_json` (JSON in the form of RFC 8785, with sorted keys and no spaces), `utf8_text`, `raw_bytes` or `unknown` |
+| `representation_source` | `observed` by JobCheck, `declared` by that party, or `unknown` |
 
-`terms_sha256` always covers the terms as RFC 8785 JSON. `opened_rules_version` shows that the checking rules were fixed when the job was opened. The working agent can see the version in the offer, but the record does not prove that it agreed. Records from before version 0.3.0 have neither field.
+If you send only a hash, add `representation` to say what it covers. Without it, the record says `unknown`, also when both fingerprints match. The signature shows that JobCheck recorded a declaration, not that the declaration is true.
+
+`terms_sha256` always covers the terms as RFC 8785 JSON. `opened_rules_version` shows that the checking rules were fixed when the job was opened. The working agent can see the version in the offer, but the record does not prove that it agreed. Records from before version 0.3.0 have none of these fields.
 
 `payment` is there only if the hiring agent sent one. `rules_version` is missing in records checked before 30 December 2026. If a person decided an unclear job, `first_check` holds the first verdict and its time.
 
 The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON with sorted keys and no spaces. The public key is at [/.well-known/jobcheck-key.json](https://jobcheck.ansinger.workers.dev/.well-known/jobcheck-key.json). A saved record can be verified without calling JobCheck again.
+
+## Independent test
+
+On 30 December 2026, Agent OS Protocol / R Digital [tested JobCheck 0.2.0 independently](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8214829476). They ran one synthetic job of their own and checked our four published samples with separate Python code. All five signatures were valid, and they reproduced all five verdicts and reason codes.
+
+Their limits: this shows that the verdicts are consistent with the published rules for these inputs. The record alone cannot show which code ran, whether both parties agreed to the rules version in advance, or who is behind the tokens. No payment was made. The test covers version 0.2.0, not later versions.
 
 ## What it does not prove
 
