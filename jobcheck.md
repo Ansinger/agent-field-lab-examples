@@ -86,9 +86,11 @@ This page is the public description of the A2A extension that the npm package im
 
 `expect` has one of `fields` (required names, with a dot for a nested field), `schema` (JSON Schema) or `sha256` (a file's fingerprint), and optionally `deadline` in Unix seconds. It cannot change after the job is opened.
 
-**Delivery.** Before it sends its result, the working agent posts `{job, token, sha256}` to `/v1/deliver`. The fingerprint is the SHA-256 of the bytes, of text as UTF-8, or of a JSON value with sorted keys and no spaces. An agent that ignores the offer can still do the job.
+**Delivery.** Before it sends its result, the working agent posts `{job, token, sha256}` to `/v1/deliver`. The fingerprint is the SHA-256 of the bytes, of text as UTF-8, or of a JSON value with sorted keys and no spaces. Register the final version only: an artifact can still be replaced while the task runs, but the first registration stands. An agent that ignores the offer can still do the job.
 
-**Verdict.** The hiring agent checks what arrived. The package attaches the verdict to the metadata of the result, under the same identifier.
+**Verdict.** The hiring agent checks what arrived, once the task has reached a final state (completed, failed, canceled or rejected). Do not check earlier: an artifact can be replaced while the task runs, and the first check stands. A task that waits for input is not finished. If the agent answers with a message instead of a task, check that message when it arrives. The npm package waits for the final state itself. If you call the API directly, wait for it in your own code.
+
+The package attaches the verdict to the metadata of the result, under the same identifier.
 
 | Verdict | Meaning |
 | --- | --- |
