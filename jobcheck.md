@@ -86,6 +86,15 @@ await check.accept({job,token,expect:myPublishedTerms},keys);
 
 `keys` is optional: your own Ed25519 key pair. Without the package, send `key` (the public key) and `signature` as lowercase hex. The signature covers four lines, separated by newlines: `jobcheck-accept/v1`, the job, `terms_sha256` and `rules_version`. A reader who knows your public key can check it with `verifyAcceptance(record,yourPublicKey)`.
 
+These are four different things, and the record keeps them apart:
+
+| What a reader wants to know | Where to look |
+| --- | --- |
+| Which terms and rules were fixed at the start | `terms_sha256` and `opened_rules_version` |
+| Whether someone with the worker's token confirmed them before the delivery | `worker_accepted.at` |
+| Whether that confirmation was signed | `worker_accepted.key` and `signature`. The signature also covers the job, so it does not fit another job with the same terms |
+| Whether the key belongs to the worker you meant | Not in the record. You need evidence from elsewhere |
+
 A confirmation cannot be undone, or added after the delivery. If someone else has already signed for the job, the answer is `already_accepted`. Do not start that job.
 
 ## A2A extension, version 1
@@ -166,11 +175,23 @@ If you send only a hash, add `representation` to say what it covers. Without it,
 
 The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON with sorted keys and no spaces. The public key is at [/.well-known/jobcheck-key.json](https://jobcheck.ansinger.workers.dev/.well-known/jobcheck-key.json). A saved record can be verified without calling JobCheck again.
 
-## Independent test
+## Independent tests
 
-On 30 December 2026, Agent OS Protocol / R Digital [tested JobCheck 0.2.0 independently](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8214829476). They ran one synthetic job of their own and checked our four published samples with separate Python code. All five signatures were valid, and they reproduced all five verdicts and reason codes.
+Agent OS Protocol / R Digital tested JobCheck twice on 30 December 2026, with synthetic data and their own Python verifier.
 
-Their limits: this shows that the verdicts are consistent with the published rules for these inputs. The record alone cannot show which code ran, whether both parties agreed to the rules version in advance, or who is behind the tokens. No payment was made. The test covers version 0.2.0, not later versions.
+**[Version 0.2.0](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8214829476).** They ran one job of their own and checked our four published samples. All five signatures were valid, and they reproduced all five verdicts and reason codes.
+
+**[Version 0.3.0](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8216247936), with an evidence archive attached to the report.** They ran three jobs on the live service. The hirer always sent the JSON value. The worker sent a hash alone, a hash with a declaration, or the JSON value. All fingerprints matched, and the record still showed the worker's side as `unknown`, `declared` and `observed`. Their verifier and our [published replay](jobcheck-rules/README.md) agreed on all eight records, including their archived 0.2.0 record with its original signature.
+
+Their limits:
+
+- They controlled both roles, and no payment was made.
+- All three jobs passed although the value was outside their own reference range. A schema check looks at the shape of a result, not at whether it is true.
+- They did not test whether both parties agreed to the rules.
+- They could not check whether the upgraded service still returns an old record unchanged, because they had discarded the tokens. We checked that ourselves with our own test records. That is not an independent check.
+- The record alone cannot show which code ran, or who is behind the tokens.
+
+Version 0.4.0, with the worker's confirmation of the terms, has not been tested independently yet.
 
 ## What it does not prove
 
