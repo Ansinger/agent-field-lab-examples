@@ -29,6 +29,10 @@ if(verdict.verdict!=="pass"){ /* do not use it */ }
 
 The check runs after payment. It cannot stop or return a payment. If JobCheck cannot be reached, you still get the response and the verdict is `unchecked`, which is never a pass.
 
+### Use the seller's schema if there is one
+
+`fields` only checks that required fields are there and filled. It doesn't notice a wrong type, or an optional field that is `null` where the seller's schema promises a list. If the seller publishes an output schema, use it instead: `expect:()=>({schema:sellerSchema})`. JobCheck checks `type`, `properties`, `required`, `items`, `enum` and `additionalProperties`. It refuses a schema with any other rule, such as `format`, because it would not check it. Take such rules out first, and remember that they are then not checked. A schema shows the shape of a result, not whether it is true or useful.
+
 ### Check only one part of a response
 
 `checkedFetch` checks the whole response. If the seller's receipt covers one part, such as `result`, set `part` (package version 0.2.0 or later):
@@ -137,6 +141,8 @@ This page is the public description of the A2A extension that the npm package im
 **Delivery.** Before it sends its result, the working agent posts `{job, token, sha256}` to `/v1/deliver`. The fingerprint is the SHA-256 of the bytes, of text as UTF-8, or of a JSON value with sorted keys and no spaces. Register the final version only: an artifact can still be replaced while the task runs, but the first registration stands. An agent that ignores the offer can still do the job.
 
 **Verdict.** The hiring agent checks what arrived, once the task has reached a final state (completed, failed, canceled or rejected). Do not check earlier: an artifact can be replaced while the task runs, and the first check stands. A task that waits for input is not finished. If the agent answers with a message instead of a task, check that message when it arrives. The npm package waits for the final state itself. If you call the API directly, wait for it in your own code.
+
+Check a complete task. `ListTasks` leaves out the artifacts unless you set `includeArtifacts` to true, and after decoding that can look like an empty list. JobCheck would then say `fail`, although the artifacts exist. Read the full task with `GetTask` first.
 
 The package attaches the verdict to the metadata of the result, under the same identifier.
 
