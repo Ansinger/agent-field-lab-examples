@@ -1,0 +1,60 @@
+{
+  "expect": {
+    "schema": {
+      "type": "object",
+      "required": [
+        "pair",
+        "rate",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "pair": {
+          "type": "string"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        },
+        "observed_at": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "result": {
+    "pair": "EUR/USD",
+    "rate": 1.25,
+    "source": "example-feed",
+    "observed_at": "2026-12-28T12:00:00Z"
+  },
+  "signed": {
+    "record": {
+      "v": 1,
+      "issuer": "https://jobcheck.ansinger.workers.dev",
+      "job": "e92300f9f39894d94fd444c9ef9ee2e1",
+      "terms_sha256": "533e14a31dc127c5356fefae96d01fedea4cd89885347008942b8e601caa39b0",
+      "deadline": null,
+      "opened_at": 1798617824,
+      "worker_reported": {
+        "sha256": "3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc",
+        "at": 1798617825
+      },
+      "hirer_reported": {
+        "outcome": "result",
+        "sha256": "3ff0e1e5b9fc7733372002cda413c2d559867cdca6d37a84a8921803319969cc"
+      },
+      "verdict": "pass",
+      "reasons": [
+        "schema_matches"
+      ],
+      "decided_by": "check",
+      "decided_at": 1798617825,
+      "rules_version": 1
+    },
+    "signature": "9f3f2f3eb78f6cd9394d21d328b600232df8039dd099ca83f7a56873c2490e05aa515ca75f6398f82f4030c529251e1cb0ba56078a7f237d6e824468e511530a",
+    "key": "3dee8b353ca95863da3465d1207d7f08e7b7222631692d26a81f3e1f57b9ecf1"
+  }
+}
