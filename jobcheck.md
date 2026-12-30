@@ -11,6 +11,7 @@ Use Node.js 24 from the repository root. Nothing to install, and no money moves.
 ```sh
 node examples/jobcheck-paid-call.mjs     # you paid a seller: only you call JobCheck
 node examples/jobcheck-hired-agent.mjs   # you hired an agent: both sides call it
+node examples/jobcheck-both-sides.mjs    # a paid response: both sides report the same part
 ```
 
 ## In an x402 buyer
@@ -27,6 +28,34 @@ if(verdict.verdict!=="pass"){ /* do not use it */ }
 
 The check runs after payment. It cannot stop or return a payment. If JobCheck cannot be reached, you still get the response and the verdict is `unchecked`, which is never a pass.
 
+### Check only one part of a response
+
+`checkedFetch` checks the whole response. If the seller's receipt covers one part, such as `result`, take that part out yourself and check it with `open` and `check`. The fingerprint in the record is then the SHA-256 of that part as JSON with sorted keys and no spaces, so you can compare it with the receipt. Note which part you checked, because the record does not say.
+
+### Which payment, and which came first
+
+The record does not name the payment. If a seller returns the same answer twice, one pass fits both purchases. `opened_at` is JobCheck's own clock.
+
+If your payment code lets you choose the nonce of an EIP-3009 payment, both can be solved. Open the job first, then sign the payment with this nonce:
+
+```text
+nonce = SHA-256(job + ":" + terms_sha256)
+```
+
+The payment then points to one job and one set of terms, and the terms existed before it. This is a suggestion that has not been tried with a real payment yet. The standard `@x402/evm` client picks a random nonce, so it cannot do this.
+
+## If you sell
+
+Your side of the record is empty unless you report it. A buyer that uses `checkedFetch` sends the header `x-job-check: <job>.<token>`. Before you send the response, register its fingerprint:
+
+```js
+const [job,token]=(request.headers.get("x-job-check")??"").split(".");
+if(job&&token)await fetch("https://jobcheck.ansinger.workers.dev/v1/deliver",{method:"POST",
+  signal:AbortSignal.timeout(3000),headers:{"content-type":"application/json"},body:JSON.stringify({job,token,sha256})}).catch(()=>{});
+```
+
+`sha256` is the SHA-256 of the exact response body, as 64 lowercase hex characters. If the buyer checks only one part, register that same part. If the two fingerprints differ, the verdict is `unclear`. If JobCheck cannot be reached, send your response anyway.
+
 ## A2A extension, version 1
 
 This page is the public description of the A2A extension that the npm package implements.
@@ -39,7 +68,7 @@ This page is the public description of the A2A extension that the npm package im
 {"job":"<job id>","token":"<token for the working agent>","expect":{"fields":["city","temp_c"]}}
 ```
 
-`expect` has one of `fields` (required top-level names), `schema` (JSON Schema) or `sha256` (a file's fingerprint), and optionally `deadline` in Unix seconds. It cannot change after the job is opened.
+`expect` has one of `fields` (required names, with a dot for a nested field), `schema` (JSON Schema) or `sha256` (a file's fingerprint), and optionally `deadline` in Unix seconds. It cannot change after the job is opened.
 
 **Delivery.** Before it sends its result, the working agent posts `{job, token, sha256}` to `/v1/deliver`. The fingerprint is the SHA-256 of the bytes, of text as UTF-8, or of a JSON value with sorted keys and no spaces. An agent that ignores the offer can still do the job.
 

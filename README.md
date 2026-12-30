@@ -2,7 +2,7 @@
 
 Eleven small remote MCP servers that catch common agent failures: duplicate orders, overspending, runaway loops, unapproved actions, bad x402 payments, broken tool schemas and hired agents that don't deliver. Each has an example you can run in a minute and adapt. All are free during the beta.
 
-## Twelve examples
+## Thirteen examples
 
 Use Node.js 24. There is nothing to install and no account to create.
 
@@ -22,6 +22,7 @@ node examples/retrylatch-order-timeout.mjs
 | Audit a website for AI agent accessibility | [agentready-site-audit.mjs](examples/agentready-site-audit.mjs) | [AgentReady](https://approvalgate.ansinger.workers.dev/ready) |
 | Check an x402 endpoint before paying it | [payguard-before-paying.mjs](examples/payguard-before-paying.mjs) | [PayGuard](https://payguard.ansinger.workers.dev/) |
 | Check that a paid call returned what you agreed | [jobcheck-paid-call.mjs](examples/jobcheck-paid-call.mjs) | [JobCheck](jobcheck.md) |
+| Report both sides of a paid response | [jobcheck-both-sides.mjs](examples/jobcheck-both-sides.mjs) | [JobCheck](jobcheck.md) |
 | Check what an agent you hired delivered | [jobcheck-hired-agent.mjs](examples/jobcheck-hired-agent.mjs) | [JobCheck](https://jobcheck.ansinger.workers.dev/) |
 | Detect a paid API that returns an empty or failed response | [deliverycheck-empty-response.mjs](examples/deliverycheck-empty-response.mjs) | [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/) |
 | Detect Google Shopping feed price mismatches | [surfacesplit-feed-mismatch.mjs](examples/surfacesplit-feed-mismatch.mjs) | [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/) |
