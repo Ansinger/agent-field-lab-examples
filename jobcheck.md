@@ -94,9 +94,18 @@ This page is the public description of the A2A extension that the npm package im
 
 ```json
 {"v":1,"issuer":"…","job":"…","terms_sha256":"…","deadline":null,"opened_at":0,
- "worker_reported":{"sha256":"…","at":0},"hirer_reported":{"outcome":"result","sha256":"…","payment":"…"},
- "verdict":"pass","reasons":["fields_present"],"decided_by":"check","decided_at":0,"rules_version":1}
+ "worker_reported":{"sha256":"…","sha256_of":"not_observed","at":0},
+ "hirer_reported":{"outcome":"result","sha256":"…","sha256_of":"rfc8785_json","payment":"…"},
+ "verdict":"pass","reasons":["fields_present"],"decided_by":"check","decided_at":0,"rules_version":1,"opened_rules_version":1}
 ```
+
+`sha256_of` says what a fingerprint covers:
+
+- `rfc8785_json`: the JSON value in the form of RFC 8785, with sorted keys and no spaces
+- `utf8_text`: the text as JobCheck received it, as UTF-8
+- `not_observed`: only a hash was sent, so JobCheck did not see the content
+
+`terms_sha256` always covers the terms as RFC 8785 JSON. `opened_rules_version` shows that the checking rules were fixed when the job was opened. The working agent can see the version in the offer, but the record does not prove that it agreed. Records from before version 0.3.0 have neither field.
 
 `payment` is there only if the hiring agent sent one. `rules_version` is missing in records checked before 30 December 2026. If a person decided an unclear job, `first_check` holds the first verdict and its time.
 
