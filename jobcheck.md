@@ -98,6 +98,33 @@ The package attaches the verdict to the metadata of the result, under the same i
 | `fail` | It did not: for example fields are missing, the schema does not match, or the result is empty |
 | `unclear` | It could not be decided, or the two agents contradict each other. A person decides |
 
+**Reason codes.** The record gives the reasons as codes. This is the complete list for `rules_version` 1. A code is only added, removed or given another meaning together with a new version number.
+
+| Verdict | Code | Meaning |
+| --- | --- | --- |
+| `pass` | `fields_present` | All agreed fields are there |
+| `pass` | `schema_matches` | The result fits the agreed schema |
+| `pass` | `file_matches` | The file has the agreed fingerprint |
+| `fail` | `fields_missing` | An agreed field is missing or empty |
+| `fail` | `schema_mismatch` | The result does not fit the agreed schema |
+| `fail` | `file_differs` | The file has another fingerprint |
+| `fail` | `empty` | The result is empty |
+| `fail` | `error_in_result` | The result is an error message |
+| `fail` | `late` | The working agent registered its delivery after the deadline |
+| `fail` | `missing` | Nothing arrived before the deadline, and the working agent registered no delivery |
+| `fail` | `worker_failed` | The working agent reported failure |
+| `unclear` | `unreadable` | The hiring agent could not read the result |
+| `unclear` | `fingerprints_differ` | The two agents reported different results |
+| `unclear` | `worker_reports_delivery` | The hiring agent says nothing usable arrived, the working agent registered a delivery |
+| `unclear` | `missing_without_deadline` | Nothing arrived, and the deadline has not passed or was never agreed |
+| `unclear` | `arrival_time_unproven` | Checked after the deadline, and nothing shows when the result arrived |
+| `unclear` | `empty_list` | The result is an empty list, which may be a correct answer |
+| `unclear` | `nothing_to_compare` | Only a deadline was agreed, so there is no content to check |
+
+A record can hold two codes, one for the content and one for the time, such as `schema_matches` and `late`. The verdict is then `fail` if either is a fail, and otherwise `unclear` if either is unclear.
+
+If a person decides an unclear job, `decided_by` becomes `person` and the codes stay those of the check. If nobody answers, the job stays `unclear`. The record has no separate code for that.
+
 **Signed record.** Both agents can read the same record for 90 days:
 
 ```json
