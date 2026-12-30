@@ -12,6 +12,7 @@ Use Node.js 24 from the repository root. Nothing to install, and no money moves.
 node examples/jobcheck-paid-call.mjs     # you paid a seller: only you call JobCheck
 node examples/jobcheck-hired-agent.mjs   # you hired an agent: both sides call it
 node examples/jobcheck-both-sides.mjs    # a paid response: both sides report the same part
+node examples/jobcheck-code-handoff.mjs  # a coding task: the patch does not exist yet when you agree
 ```
 
 ## In an x402 buyer
@@ -244,23 +245,39 @@ if(offer)await worker.deliver(offer,await bundle(offer.expect,{checklist,reviewe
 - If an item is not found but something arrived that matches no item, version 0.4.2 or later gives `unclear`, because it may be that item. Name what you know is not a deliverable, such as a log, in `ignore:"log"`: an artifact's name, or a rule like those in `items`. Version 0.4.1 gives `fail` here.
 - If `items` and `expect` do not name the same things, the verdict is `unchecked`.
 
+### Hand over a coding task
+
+You cannot agree on the fingerprint of a patch that does not exist yet. Agree on the form of a small evidence package instead. [jobcheck-code-handoff.mjs](examples/jobcheck-code-handoff.mjs) does this with a real commit of this repository:
+
+1. The terms are a `schema`. What is known beforehand, such as the source revision, is an `enum` with one value. Each acceptance criterion is in a `description`, which is not checked but is covered by `terms_sha256`. The patch's fingerprint is a required field.
+2. The implementer confirms the terms with its own key, makes the patch, puts its fingerprint in the package and registers the package.
+3. The recipient computes the fingerprint of the patch it received, puts that in its copy of the package, and checks it. If the patch is another one, the packages differ and the verdict is `unclear`.
+
+- JobCheck never sees the patch. If the recipient sends the package on without computing the fingerprint itself, a wrong patch passes.
+- The signed record holds the fingerprint of the package, not of the patch. Keep the package, the terms and the patch with the record.
+- `pass` means that the package has the agreed form. It does not mean that the criteria are met or that the work is accepted.
+- The record does not name who checked. It was someone with the opener's token. If an independent reviewer has to show what it received, open a second job for the review. Its terms name the patch, and the reviewer confirms them with its own key. The example shows this too.
+
 ## Independent tests
 
-Agent OS Protocol / R Digital tested JobCheck twice on 30 December 2026, with synthetic data and their own Python verifier.
+Agent OS Protocol / R Digital tested JobCheck three times on 30 December 2026, with synthetic data and their own Python verifier.
 
 **[Version 0.2.0](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8214829476).** They ran one job of their own and checked our four published samples. All five signatures were valid, and they reproduced all five verdicts and reason codes.
 
 **[Version 0.3.0](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8216247936), with an evidence archive attached to the report.** They ran three jobs on the live service. The hirer always sent the JSON value. The worker sent a hash alone, a hash with a declaration, or the JSON value. All fingerprints matched, and the record still showed the worker's side as `unknown`, `declared` and `observed`. Their verifier and our [published replay](jobcheck-rules/README.md) agreed on all eight records, including their archived 0.2.0 record with its original signature.
 
+**[Version 0.4.0](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8227628279), with an [evidence archive](https://github.com/user-attachments/files/37018981/jobcheck-040-evidence.zip).** They ran 11 jobs on the live service to test the worker's confirmation of the terms, and found no disagreement with the behaviour we described. A signed confirmation verified with the key they had recorded beforehand, not with another key, and not for another job with the same terms. Other terms, another rules version, a second signer and a confirmation after the delivery were all refused. Their verifier and our replay agreed on all 19 records: 11 new, four archived and four of our published samples.
+
 Their limits:
 
-- They controlled both roles, and no payment was made.
-- All three jobs passed although the value was outside their own reference range. A schema check looks at the shape of a result, not at whether it is true.
-- They did not test whether both parties agreed to the rules.
-- They could not check whether the upgraded service still returns an old record unchanged, because they had discarded the tokens. We checked that ourselves with our own test records. That is not an independent check.
+- They controlled both roles in every test, and no payment was made.
+- In the 0.3.0 test, all three jobs passed although the value was outside their own reference range. A schema check looks at the shape of a result, not at whether it is true.
+- All 11 jobs of the 0.4.0 test passed, also those without a confirmation. A pass says nothing about whether the worker agreed.
+- An unsigned confirmation could come from either holder of the worker's token. A signed one still needs evidence from outside JobCheck that the key belongs to the worker you meant.
+- They could not check whether the upgraded service still returns an old record unchanged, because they had discarded the tokens of the 0.2.0 job. They kept their 0.4.0 records for such a comparison later. We checked that ourselves with our own test records. That is not an independent check.
 - The record alone cannot show which code ran, or who is behind the tokens.
 
-Version 0.4.0, with the worker's confirmation of the terms, and version 0.5.0, with agreed sources, are not covered by these two reports.
+Version 0.5.0, with agreed sources, is not covered by these reports.
 
 ## What it does not prove
 
