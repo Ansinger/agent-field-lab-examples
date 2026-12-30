@@ -227,7 +227,7 @@ const interceptor=jobCheckInterceptor(check,{
 });
 ```
 
-How an item is recognised is your choice: the artifact's name, a media type, an ID or anything else you agreed. If only the checklist arrives, the verdict is `fail` and `details` names `reviewer_signoff`.
+How an item is recognised is your choice: the artifact's name, a media type, an ID or anything else you agreed. A rule should return true only when you are certain, not when the match is merely possible: two guesses that cannot both be true could otherwise add up to a `pass`. If only the checklist arrives, the verdict is `fail` and `details` names `reviewer_signoff`.
 
 The working agent registers everything together, under the same names, before it sends the result:
 
