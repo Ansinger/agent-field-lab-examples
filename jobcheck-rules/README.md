@@ -26,14 +26,14 @@ Each one is a real signed record of the live service, made with the invented exc
 | `3-shape-matches-rate-wrong` | pass | The rate is wrong, but JobCheck only checks the agreed shape |
 | `4-reports-differ` | unclear | The two sides report different fingerprints |
 
-Sample 3 was sent as text, so its fingerprint covers the exact bytes. The others were sent as JSON, so theirs covers the JSON with sorted keys and no spaces.
+Sample 3 was sent as text, so its fingerprint covers the exact bytes. The others were sent as JSON, so theirs covers the JSON with sorted keys and no spaces. These samples are from version 0.2.0, which did not say so in the record. Since 0.3.0 the record names it in `representation`.
 
 ## What a matching replay shows
 
 - The stated verdict follows from these rules, these terms and this result.
 - It does not show that the service ran exactly this file. The rest of the service is not public.
 - It does not show that a report or a time is true. The times are the service's own clock, and the replay uses them as recorded.
-- It does not show that both sides agreed to this rules version. The version is recorded at the check, not when the job is opened.
+- It does not show that both sides agreed to this rules version. Since version 0.3.0, `opened_rules_version` shows that it was fixed when the job was opened.
 - It cannot repeat a person's decision, only the check before it.
 
 Records checked before 30 December 2026 do not name a rules version, so the replay reports their verdict as different.
