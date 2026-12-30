@@ -175,6 +175,40 @@ If you send only a hash, add `representation` to say what it covers. Without it,
 
 The signature is Ed25519 over `jobcheck/v1`, a newline, and the record as JSON with sorted keys and no spaces. The public key is at [/.well-known/jobcheck-key.json](https://jobcheck.ansinger.workers.dev/.well-known/jobcheck-key.json). A saved record can be verified without calling JobCheck again.
 
+### Several deliverables in one task
+
+A task can be reported as completed with only one of the things you asked for. Agree on a name for each one, and expect them all: `{"fields":["checklist","reviewer_signoff"]}`. With the package, version 0.4.1 or later, tell it how to recognise each item:
+
+```js
+import {JobCheck,jobCheckInterceptor} from "@agent-field-lab/jobcheck";
+const check=new JobCheck({url:"https://jobcheck.ansinger.workers.dev"});
+const interceptor=jobCheckInterceptor(check,{
+  expect:message=>({fields:["checklist","reviewer_signoff"]}),
+  items:{
+    checklist:"checklist",                                              // the artifact's name
+    reviewer_signoff:(part,artifact)=>part.mediaType==="text/markdown"  // or your own rule
+  },
+  onVerdict:(v,taskId,job)=>console.log(v.verdict,v.details)
+});
+```
+
+How an item is recognised is your choice: the artifact's name, a media type, an ID or anything else you agreed. If only the checklist arrives, the verdict is `fail` and `details` names `reviewer_signoff`.
+
+The working agent registers everything together, under the same names, before it sends the result:
+
+```js
+import {JobCheck,bundle,offerOf} from "@agent-field-lab/jobcheck";
+const offer=offerOf(userMessage),worker=new JobCheck({url:"https://jobcheck.ansinger.workers.dev"});
+if(offer)await worker.deliver(offer,await bundle(offer.expect,{checklist,reviewer_signoff}));
+```
+
+**Without the package,** both agents build one JSON object with a key per item and use it as the result. Leave out an empty item. Replace a file by the text `sha256:` and its fingerprint. Read text that holds a JSON object or list as JSON, unless the schema says that this item is text.
+
+- There is one verdict for the whole task. The signed record says `fields_missing`, but not which item. Only the hiring agent sees `details`.
+- `fields` only checks that an item is there, so an item that holds an error message still counts. Use a `schema` with a property per item to check what is in it.
+- Two artifacts for one item, one part for two items, or a link instead of content gives `unclear`.
+- If `items` and `expect` do not name the same things, the verdict is `unchecked`.
+
 ## Independent tests
 
 Agent OS Protocol / R Digital tested JobCheck twice on 30 December 2026, with synthetic data and their own Python verifier.
