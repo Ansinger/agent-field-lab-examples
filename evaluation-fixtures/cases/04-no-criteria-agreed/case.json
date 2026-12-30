@@ -1,0 +1,20 @@
+{
+  "case": "04-no-criteria-agreed",
+  "description": "No criteria were agreed before payment, so there is nothing to evaluate.",
+  "commitment": {
+    "at": "2026-12-28T11:59:00Z",
+    "criteria_digest": null
+  },
+  "simulated_payment_at": "2026-12-28T12:00:30Z",
+  "original_bytes_digest": "sha256:4634abb633f88dfcca5745c46cf00121d0d3fd4ef7e11792638eaeda9add2907",
+  "evaluations": [
+    {
+      "by": "evaluator-a",
+      "at": "2026-12-28T12:05:00Z",
+      "comparator": "comparators/required-types-1.1.0.mjs",
+      "criteria": null
+    }
+  ],
+  "reference": "reference/eur-usd-2026-12-28T12-00-00Z.json",
+  "adjudication": null
+}

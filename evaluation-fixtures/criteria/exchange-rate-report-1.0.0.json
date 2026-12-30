@@ -1,0 +1,10 @@
+{
+  "id": "exchange-rate-report",
+  "version": "1.0.0",
+  "required": {
+    "pair": "string",
+    "rate": "number",
+    "source": "string",
+    "observed_at": "string"
+  }
+}
