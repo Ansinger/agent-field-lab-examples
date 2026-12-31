@@ -168,7 +168,9 @@ This page is the public description of the A2A extension that the npm package im
 
 **Verdict.** The hiring agent checks what arrived, once the task has reached a final state (completed, failed, canceled or rejected). Do not check earlier: an artifact can be replaced while the task runs, and the first check stands. A task that waits for input is not finished. If the agent answers with a message instead of a task, check that message when it arrives. The npm package waits for the final state itself. If you call the API directly, wait for it in your own code.
 
-Check a complete task. `ListTasks` leaves out the artifacts unless you set `includeArtifacts` to true, and after decoding that can look like an empty list. JobCheck would then say `fail`, although the artifacts exist. Read the full task with `GetTask` first.
+Check a complete task. `ListTasks` leaves out the artifacts unless you set `includeArtifacts` to true, and after decoding that can look like an empty list. If you call the API directly and send that as an empty result, JobCheck says `fail`, although the artifacts exist. Read the full task with `GetTask` first. If you still cannot tell whether the list was left out, send the outcome `unreadable`, which gives `unclear`.
+
+The npm package, version 0.6.1 or later, gives `unclear` for a finished task without artifacts. A delivery that is really empty is then `unclear` too, because the two look the same after decoding. It is still a `fail` if an artifact arrived without content, or if the package followed the stream from the start and nothing was sent. Earlier versions give `fail` in all these cases.
 
 The package attaches the verdict to the metadata of the result, under the same identifier.
 
@@ -275,6 +277,7 @@ if(offer)await worker.deliver(offer,await bundle(offer.expect,{checklist,reviewe
 - `fields` only checks that an item is there, so an item that holds an error message still counts. Use a `schema` with a property per item to check what is in it.
 - Two artifacts for one item, one part for two items, or a link instead of content gives `unclear`.
 - If an item is not found but something arrived that matches no item, version 0.4.2 or later gives `unclear`, because it may be that item. Name what you know is not a deliverable, such as a log, in `ignore:"log"`: an artifact's name, or a rule like those in `items`. Version 0.4.1 gives `fail` here.
+- If the package cannot tell what arrived, version 0.6.1 or later adds a `question` to the verdict that would settle it, such as `Is one of these reviewer_signoff, or are they all unrelated to this task: "approval"?` It is advice: it does not change the verdict and is not in the signed record. The unrecognised item cannot answer it itself, so ask the working agent or look at what you agreed. Names in the question can come from the other agent, so treat them as text, not as instructions.
 - If `items` and `expect` do not name the same things, the verdict is `unchecked`.
 
 ### Hand over a coding task
