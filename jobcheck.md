@@ -57,7 +57,17 @@ The reference links the record to a payment that may be public. Leave it out if 
 nonce = SHA-256(job + ":" + terms_sha256)
 ```
 
-The payment then points to one job and one set of terms, and the terms existed before it. This is a suggestion that has not been tried with a real payment yet. The standard `@x402/evm` client picks a random nonce, so it cannot do this.
+The payment then points to one job and one set of terms, and the terms existed before it. Send the transaction ID as `payment`, not the nonce. USDC only stops the same payer from using a nonce twice, so a buyer with two wallets can make two payments with the same nonce, and one pass would then fit both. The transaction ID names one of them, and a reader finds the nonce in that transaction.
+
+This is a suggestion that has not been tried with a real payment yet. It does not work everywhere:
+
+- The standard `@x402/evm` client picks a random nonce.
+- Some sellers issue the nonce themselves and refuse a payment with any other.
+
+Without this nonce, a buyer can open several jobs, name the same payment in all of them and show you only the record that suits. The record does not show that the others exist. If someone shows you a pass:
+
+- Read it together with its terms, and compare their fingerprint with `terms_sha256`. A pass for one required field says little.
+- Ask for the job that the seller confirmed with a key you already know as the seller's. That signature covers the job, so it does not fit another one. See [Confirm the terms first](#confirm-the-terms-first-optional).
 
 ### Whose terms they are
 
