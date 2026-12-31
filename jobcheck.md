@@ -49,7 +49,7 @@ The record names the payment if you send one. In a direct call, add `payment` to
 
 It appears in the record as `hirer_reported.payment` and is covered by the signature. It cannot be added or changed after the check. JobCheck does not look the payment up, so a reader has to do that. Without it, one pass fits two purchases if a seller returns the same answer twice.
 
-The reference links the record to a payment that may be public. Leave it out if you don't want that.
+The reference links the record to a payment that may be public. Anyone who holds the record can also see how many jobs name that payment. Leave it out if you don't want that.
 
 `opened_at` is JobCheck's own clock. If your payment code lets you choose the nonce of an EIP-3009 payment, you can also show that the terms came first. Open the job, then sign the payment with this nonce:
 
@@ -64,10 +64,30 @@ This is a suggestion that has not been tried with a real payment yet. It does no
 - The standard `@x402/evm` client picks a random nonce.
 - Some sellers issue the nonce themselves and refuse a payment with any other.
 
-Without this nonce, a buyer can open several jobs, name the same payment in all of them and show you only the record that suits. The record does not show that the others exist. If someone shows you a pass:
+Without this nonce, a buyer can open several jobs, name the same payment in all of them and show you only the record that suits. The record does not show that the others exist, but you can [ask how many there are](#how-many-jobs-name-the-same-payment). If someone shows you a pass:
 
 - Read it together with its terms, and compare their fingerprint with `terms_sha256`. A pass for one required field says little.
 - Ask for the job that the seller confirmed with a key you already know as the seller's. That signature covers the job, so it does not fit another one. See [Confirm the terms first](#confirm-the-terms-first-optional).
+
+### How many jobs name the same payment
+
+Since version 0.7.0, anyone who holds a record that names a payment can ask how many jobs name the same one. No token is needed. Copy both values from the record:
+
+```sh
+curl https://jobcheck.ansinger.workers.dev/v1/payment -H 'content-type: application/json' \
+  -d '{"job":"<record.job>","payment":"<record.hirer_reported.payment>"}'
+```
+
+The answer has `jobs`, the number with this job included, and `limits`. Over MCP the tool is `jobcheck_payment`. With the package, version 0.7.0 or later: `await new JobCheck({url}).payment(signed)`.
+
+More than one is a reason to ask for the other records and their terms. It does not show that something is wrong. One proves little, so show the limits beside the number:
+
+- A job that leaves the payment out, or names it another way, is not counted. For example the transaction ID in one job and the nonce in another. Only upper and lower case and a missing `0x` make no difference, for 32 bytes in hex.
+- Anyone who knows a payment can name it, also when it is not theirs. JobCheck does not look the payment up.
+- Jobs older than 90 days are not counted.
+- It is the number now. It is not signed and not part of the record, because a later job cannot appear in a record that is already signed.
+
+It returns nothing else about the other jobs. A payment seen on a public chain is not enough to ask: you need the job ID from a record.
 
 ### Whose terms they are
 
@@ -312,7 +332,7 @@ Their limits:
 - They could not check whether the upgraded service still returns an old record unchanged, because they had discarded the tokens of the 0.2.0 job. They kept their 0.4.0 records for such a comparison later. We checked that ourselves with our own test records. That is not an independent check.
 - The record alone cannot show which code ran, or who is behind the tokens.
 
-Version 0.5.0, with agreed sources, and version 0.6.0, with signed deliveries, are not covered by these reports.
+Version 0.5.0, with agreed sources, version 0.6.0, with signed deliveries, and version 0.7.0, with the count of jobs per payment, are not covered by these reports.
 
 ## What it does not prove
 
