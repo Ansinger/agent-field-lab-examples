@@ -134,6 +134,22 @@ These are four different things, and the record keeps them apart:
 
 A confirmation cannot be undone, or added after the delivery. If someone else has already signed for the job, the answer is `already_accepted`. Do not start that job.
 
+### Sign the delivery (optional)
+
+A signed confirmation covers the terms, not the result. Since version 0.6.0 you can also sign what you deliver. With the package, version 0.6.0 or later:
+
+```js
+await check.deliver({job,token,expect},result,keys);
+```
+
+Without the package, add `key` and `signature` to `/v1/deliver`, both as lowercase hex. The Ed25519 signature covers three lines, separated by newlines: `jobcheck-deliver/v1`, the job and the `sha256` of the result. The record shows both under `worker_reported`. A reader who knows your public key can check it with `verifyDelivery(record,yourPublicKey)`.
+
+- It does not fit another result or another job. It does not cover the time.
+- A wrong signature is refused with `invalid_field`, and nothing is registered.
+- You can still sign a delivery that you already registered, until the check. After that the answer is `already_checked`. If another key signed it first, the answer is `already_signed`.
+- Without `key` and `signature` in `worker_reported`, the delivery was not signed. Either holder of the worker's token could then have registered it.
+- It shows who stands behind the result, not that the result is right. The verdict does not change, and the key still has to be known from elsewhere.
+
 ## A2A extension, version 1
 
 This page is the public description of the A2A extension that the npm package implements.
@@ -266,13 +282,13 @@ if(offer)await worker.deliver(offer,await bundle(offer.expect,{checklist,reviewe
 You cannot agree on the fingerprint of a patch that does not exist yet. Agree on the form of a small evidence package instead. [jobcheck-code-handoff.mjs](examples/jobcheck-code-handoff.mjs) does this with a real commit of this repository:
 
 1. The terms are a `schema`. What is known beforehand, such as the source revision, is an `enum` with one value. Each acceptance criterion is in a `description`, which is not checked but is covered by `terms_sha256`. The patch's fingerprint is a required field.
-2. The implementer confirms the terms with its own key, makes the patch, puts its fingerprint in the package and registers the package.
+2. The implementer confirms the terms with its own key, makes the patch, puts its fingerprint in the package, and registers and signs the package.
 3. The recipient computes the fingerprint of the patch it received, puts that in its copy of the package, and checks it. If the patch is another one, the packages differ and the verdict is `unclear`.
 
 - JobCheck never sees the patch. If the recipient sends the package on without computing the fingerprint itself, a wrong patch passes.
 - The signed record holds the fingerprint of the package, not of the patch. Keep the package, the terms and the patch with the record.
 - `pass` means that the package has the agreed form. It does not mean that the criteria are met or that the work is accepted.
-- The record does not name who checked. It was someone with the opener's token. If an independent reviewer has to show what it received, open a second job for the review. Its terms name the patch, and the reviewer confirms them with its own key. The example shows this too.
+- The record does not name who checked. It was someone with the opener's token. If an independent reviewer has to show what it received, open a second job for the review. Its terms name the patch, and the reviewer confirms them and signs its assessment with its own key. The example shows this too.
 
 ## Independent tests
 
@@ -293,7 +309,7 @@ Their limits:
 - They could not check whether the upgraded service still returns an old record unchanged, because they had discarded the tokens of the 0.2.0 job. They kept their 0.4.0 records for such a comparison later. We checked that ourselves with our own test records. That is not an independent check.
 - The record alone cannot show which code ran, or who is behind the tokens.
 
-Version 0.5.0, with agreed sources, is not covered by these reports.
+Version 0.5.0, with agreed sources, and version 0.6.0, with signed deliveries, are not covered by these reports.
 
 ## What it does not prove
 
