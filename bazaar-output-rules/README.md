@@ -37,6 +37,22 @@ One site can be in several groups. Only `required` is in the proposed subset. Fo
 
 A pass means the response has the promised shape. It does not mean the content is true. `format` rules are not checked.
 
+## Results from others
+
+Both come from the [x402 discussion](https://github.com/x402-foundation/x402/issues/4367), and both authors agreed to the link. Read each one with its limits.
+
+**[Stored responses checked against the full schema](https://github.com/x402-foundation/x402/issues/4367#issuecomment-8230932117)**, by sarmadahsan. The check used Ajv on saved purchases from October, for routes in `subset.tsv` whose rule was the same in October and December. Nine responses broke the seller's schema although every required field was there: an optional field was `null` where the schema promises an array. Without that field, local copies of all nine passed. A check on required fields alone misses this, so use the full schema.
+
+- All nine came from one route, so this is not a rate. The sample was selective.
+- The October and December rules match, but that can't establish the exact rule at payment time.
+- It isn't known whether the mismatch affected anyone's work.
+
+**[One response, published exactly as served](https://github.com/x402-foundation/x402/issues/4367#issuecomment-8230285894)**, by hristovdimitri2-hub. The comparator at commit `fa9b1ada` gave [`pass` with `follows_rules`](https://github.com/x402-foundation/x402/issues/4367#issuecomment-8231784663).
+
+- It is one response from a seller buying from itself, not a rate.
+- The pass covers the shape of that response only. The response itself says that its window was not read completely, and the rule doesn't look at that.
+- The pass doesn't cover delivery.
+
 ## Run it
 
 ```sh
