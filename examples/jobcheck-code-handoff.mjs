@@ -13,15 +13,19 @@ const fingerprint=value=>sha256(canonical(value));
 const agreed=value=>({type:"string",enum:[value]}); // a value that is known beforehand
 const strict=properties=>({type:"object",additionalProperties:false,required:Object.keys(properties),properties});
 
-// An agent with its own key. It confirms the terms it was given, before it starts. The signature covers the job, the terms and the rules version.
+// An agent with its own key. It confirms the terms it was given before it starts, and signs what it delivers.
+// The first signature covers the job, the terms and the rules version. The second covers the job and the fingerprint of the result.
 function agent(){
   const {publicKey,privateKey}=generateKeyPairSync("ed25519"),key=Buffer.from(publicKey.export({format:"jwk"}).x,"base64url").toString("hex");
-  const text=(job,terms,rules)=>Buffer.from(["jobcheck-accept/v1",job,terms,rules].join("\n"));
-  return {key,
-    accept:({job,worker_token,expect,rules_version})=>call("jobcheck_accept",{job,token:worker_token,terms_sha256:fingerprint(expect),rules_version,key,
-      signature:sign(null,text(job,fingerprint(expect),rules_version),privateKey).toString("hex")}),
-    // Verified with the key you know, never with the one in the record.
-    confirmed:r=>!!r.worker_accepted?.signature&&verify(null,text(r.job,r.terms_sha256,r.opened_rules_version),publicKey,Buffer.from(r.worker_accepted.signature,"hex"))};
+  const text=(...lines)=>Buffer.from(lines.join("\n")),signed=message=>({key,signature:sign(null,message,privateKey).toString("hex")});
+  // Verified with the key you know, never with the one in the record.
+  const fits=(message,by)=>!!by?.signature&&verify(null,message,publicKey,Buffer.from(by.signature,"hex"));
+  return {
+    accept:({job,worker_token,expect,rules_version})=>call("jobcheck_accept",{job,token:worker_token,terms_sha256:fingerprint(expect),rules_version,
+      ...signed(text("jobcheck-accept/v1",job,fingerprint(expect),rules_version))}),
+    deliver:({job,worker_token},result)=>call("jobcheck_deliver",{job,token:worker_token,result,...signed(text("jobcheck-deliver/v1",job,fingerprint(result)))}),
+    confirmed:r=>fits(text("jobcheck-accept/v1",r.job,r.terms_sha256,r.opened_rules_version),r.worker_accepted),
+    delivered:r=>fits(text("jobcheck-deliver/v1",r.job,r.worker_reported?.sha256),r.worker_reported)};
 }
 const open=async expect=>({...await call("jobcheck_open",{expect}),expect});
 const check=(job,result)=>call("jobcheck_check",{job:job.job,token:job.token,expect:job.expect,result});
@@ -51,7 +55,7 @@ const evidence={repository:"https://github.com/Ansinger/agent-field-lab-examples
   unclear_explained:{claim:explained?"met":"not_met",evidence:"Searched the added lines for the version and the verdict."},
   only_the_guide:{claim:alone?"met":"not_met",evidence:"Files in the patch: "+files.join(", ")}
 }};
-await call("jobcheck_deliver",{job:work.job,token:work.worker_token,result:evidence});
+await implementer.deliver(work,evidence);
 
 // 3. The recipient puts in the fingerprint of the patch it received, not the one it was told. JobCheck never sees the patch.
 //    If the patch is another one, the two packages differ and the verdict is unclear.
@@ -59,7 +63,7 @@ const receive=(evidence,patch)=>({...evidence,patch_sha256:sha256(patch)});
 const received=receive(evidence,patch);
 const workCheck=await check(work,received);
 const w=workCheck.signed.record;
-console.log("work:   "+workCheck.verdict+" ("+w.reasons.join(", ")+"), terms confirmed by the implementer: "+implementer.confirmed(w));
+console.log("work:   "+workCheck.verdict+" ("+w.reasons.join(", ")+"), confirmed and signed by the implementer: "+(implementer.confirmed(w)&&implementer.delivered(w)));
 
 // 4. Optional: a second job, if an independent reviewer has to show what it received. The record of the first job does not name who checked.
 //    Its terms name the patch and the first job, and the reviewer confirms them with its own key once it has computed the same fingerprint.
@@ -69,17 +73,17 @@ const review=await open(reviewTerms);
 if(sha256(patch)!==received.patch_sha256)throw Error("The reviewer received another patch. Do not confirm.");
 await reviewer.accept(review);
 const assessment={reviewed_job:work.job,patch_sha256:sha256(patch),source_revision,assessment:"criteria_met",notes:"Made-up assessment for this example."};
-await call("jobcheck_deliver",{job:review.job,token:review.worker_token,result:assessment});
+await reviewer.deliver(review,assessment);
 const reviewCheck=await check(review,assessment);
 const v=reviewCheck.signed.record;
-console.log("review: "+reviewCheck.verdict+" ("+v.reasons.join(", ")+"), terms confirmed by the reviewer: "+reviewer.confirmed(v));
+console.log("review: "+reviewCheck.verdict+" ("+v.reasons.join(", ")+"), confirmed and signed by the reviewer: "+(reviewer.confirmed(v)&&reviewer.delivered(v)));
 
 // 5. The same handoff, but another patch arrives than the one the implementer registered.
 const other=await open(workTerms);
-await call("jobcheck_deliver",{job:other.job,token:other.worker_token,result:evidence});
+await implementer.deliver(other,evidence);
 const otherCheck=await check(other,receive(evidence,Buffer.concat([patch,Buffer.from("\n")])));
 console.log("another patch: "+otherCheck.verdict+" ("+otherCheck.signed.record.reasons.join(", ")+")");
 
 if(process.argv[2])for(const [name,expect,result,{signed}] of [["work",workTerms,received,workCheck],["review",reviewTerms,assessment,reviewCheck]])
   writeFileSync(process.argv[2]+"-"+name+".json",JSON.stringify({expect,result,signed},null,1)+"\n");
-if([workCheck,reviewCheck,otherCheck].map(x=>x.verdict).join()!=="pass,pass,unclear"||!implementer.confirmed(w)||!reviewer.confirmed(v)||implementer.confirmed(v))process.exitCode=1;
+if([workCheck,reviewCheck,otherCheck].map(x=>x.verdict).join()!=="pass,pass,unclear"||!implementer.confirmed(w)||!reviewer.confirmed(v)||!implementer.delivered(w)||!reviewer.delivered(v)||implementer.delivered(v))process.exitCode=1;
