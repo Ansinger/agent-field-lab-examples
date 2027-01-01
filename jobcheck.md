@@ -15,6 +15,8 @@ node examples/jobcheck-both-sides.mjs    # a paid response: both sides report th
 node examples/jobcheck-code-handoff.mjs  # a coding task: the patch does not exist yet when you agree
 ```
 
+To let separate agents do a whole coding handoff without a person in between, see [jobcheck-handoff](jobcheck-handoff/README.md). That one needs `npm install`.
+
 ## In an x402 buyer
 
 `checkedFetch` wraps the fetch that already pays.
@@ -313,6 +315,12 @@ You cannot agree on the fingerprint of a patch that does not exist yet. Agree on
 - `pass` means that the package has the agreed form. It does not mean that the criteria are met or that the work is accepted.
 - The record does not name who checked. It was someone with the opener's token. If an independent reviewer has to show what it received, open a second job for the review. Its terms name the patch, and the reviewer confirms them and signs its assessment with its own key. The example shows this too.
 - Matching fingerprints do not show that a review belongs to the right work. Fix the job ID of the work, the patch's fingerprint and the source revision as values in the review terms, as the example does. A review that names another one then gets `fail`. Check yourself that the terms name the right ones.
+
+#### Without a person in between
+
+[jobcheck-handoff](jobcheck-handoff/README.md) runs the same handoff as three separate programs: a requester, an implementer and a reviewer. Each has its own key, folder and inbox, and reads only its own. The requester and the reviewer each compute the fingerprint of the patch they received, and every role keeps a log of its steps. A program that stopped can continue where it was.
+
+It also shows three handoffs that should not go through: a signed negative review, a review signed with another key than the one that confirmed the terms, and a patch that changed on its way. JobCheck gives `pass` in the first two, because the review has the agreed form. The requester's own checks stop them.
 
 ## Independent tests
 

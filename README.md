@@ -24,6 +24,7 @@ node examples/retrylatch-order-timeout.mjs
 | Check that a paid call returned what you agreed | [jobcheck-paid-call.mjs](examples/jobcheck-paid-call.mjs) | [JobCheck](jobcheck.md) |
 | Report both sides of a paid response | [jobcheck-both-sides.mjs](examples/jobcheck-both-sides.mjs) | [JobCheck](jobcheck.md) |
 | Hand over a coding task and check what came back | [jobcheck-code-handoff.mjs](examples/jobcheck-code-handoff.mjs) | [JobCheck](jobcheck.md#hand-over-a-coding-task) |
+| Hand over a coding task and its review without a person in between | [jobcheck-handoff](jobcheck-handoff/README.md) | [JobCheck](jobcheck.md#without-a-person-in-between) |
 | Check what an agent you hired delivered | [jobcheck-hired-agent.mjs](examples/jobcheck-hired-agent.mjs) | [JobCheck](https://jobcheck.ansinger.workers.dev/) |
 | Detect a paid API that returns an empty or failed response | [deliverycheck-empty-response.mjs](examples/deliverycheck-empty-response.mjs) | [DeliveryCheck](https://deliverycheck.ansinger.workers.dev/) |
 | Detect Google Shopping feed price mismatches | [surfacesplit-feed-mismatch.mjs](examples/surfacesplit-feed-mismatch.mjs) | [SurfaceSplit](https://surfacesplit.ansinger.workers.dev/) |

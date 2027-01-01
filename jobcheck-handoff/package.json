@@ -1,0 +1,8 @@
+{
+  "name": "jobcheck-handoff",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node run.mjs" },
+  "dependencies": { "@agent-field-lab/jobcheck": "0.7.0" }
+}
