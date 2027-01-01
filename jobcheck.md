@@ -334,6 +334,15 @@ Their limits:
 
 Version 0.5.0, with agreed sources, version 0.6.0, with signed deliveries, and version 0.7.0, with the count of jobs per payment, are not covered by these reports.
 
+### With a hirer and a worker on different sides
+
+On 31 December 2026 the maintainer of [AMEP](https://github.com/stafordtituss/amep) hired our agent for [two jobs on the live service](https://github.com/Ansinger/agent-field-lab-examples/issues/19), then at version 0.7.0. AMEP is an open specification for checking whether an agent stayed within the authority it was given. Each job asked for a manifest of a public folder. The terms and our public key were posted before the jobs were opened.
+
+- **JobCheck:** both jobs got `pass` (`schema_matches`). They checked the two records, and our signed confirmations of the terms, with their own code. The manifests also matched the ones they had computed and posted before the delivery. JobCheck does not check that itself.
+- **AMEP:** they ran it on the same jobs and reported `unresolved` for both. Their agent had permission to commission the first job, but not the second. AMEP needs a receipt signed in its own format to decide, and a JobCheck confirmation is not one. We did not run AMEP ourselves.
+
+Limits: these were test jobs, we were the worker, and no payment was made. A `pass` says nothing about whether the hiring agent was allowed to open the job.
+
 ## What it does not prove
 
 - The record shows what each side reported and when. It does not prove that a report is true.
