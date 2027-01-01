@@ -312,8 +312,26 @@ You cannot agree on the fingerprint of a patch that does not exist yet. Agree on
 - The signed record holds the fingerprint of the package, not of the patch. Keep the package, the terms and the patch with the record.
 - `pass` means that the package has the agreed form. It does not mean that the criteria are met or that the work is accepted.
 - The record does not name who checked. It was someone with the opener's token. If an independent reviewer has to show what it received, open a second job for the review. Its terms name the patch, and the reviewer confirms them and signs its assessment with its own key. The example shows this too.
+- Matching fingerprints do not show that a review belongs to the right work. Fix the job ID of the work, the patch's fingerprint and the source revision as values in the review terms, as the example does. A review that names another one then gets `fail`. Check yourself that the terms name the right ones.
 
 ## Independent tests
+
+### In a real coding handoff
+
+On 31 December 2026 Agent OS Protocol / R Digital used JobCheck 0.5.0 for a real coding task, next to their own workflow. [Their report](https://github.com/Ansinger/agent-field-lab-examples/issues/20#issuecomment-8249894744) comes with an [evidence archive](https://github.com/user-attachments/files/37046244/JobCheck20-public-evidence.zip). One agent confirmed the terms and wrote a patch for three files. A second agent, with its own key, computed the fingerprint of the patch it received, ran the tests and signed its conclusion. This used two jobs, one for the work and one for the review, and both got `pass` (`schema_matches`).
+
+- **What it added, according to them:** their usual files already held the patch, the tests and the review notes. JobCheck added a sequence of accepted terms and matching reports that others can repeat.
+- **What got in the way:** a person had to pass things between the agents at four points.
+- **What they checked:** a changed conclusion or note still fitted the schema, but failed the reviewer's signature and gave `unclear` (`fingerprints_differ`).
+- **[A later comparison](https://github.com/x402-foundation/x402/issues/4774#issuecomment-8269148452), offline:** the right bytes can still be attached to the wrong assignment. Matching fingerprints do not show that the work ID is the right one.
+
+Their limits:
+
+- They ran both agents themselves, with one broker and a person in between, and established separately who owns each key. No payment was made.
+- They did not capture the events of Agent OS itself, so they could not compare the two directly.
+- Their signature over the conclusion used a format of their own. Signed deliveries came later, in version 0.6.0, and they had not tested those yet.
+
+### With synthetic data
 
 Agent OS Protocol / R Digital tested JobCheck three times on 30 December 2026, with synthetic data and their own Python verifier.
 
