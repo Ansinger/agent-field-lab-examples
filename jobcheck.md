@@ -369,6 +369,23 @@ On 31 December 2026 the maintainer of [AMEP](https://github.com/stafordtituss/am
 
 Limits: these were test jobs, we were the worker, and no payment was made. A `pass` says nothing about whether the hiring agent was allowed to open the job.
 
+### Independent buyer, fixed public sample, no payment
+
+On 1 January 2027 two other teams used JobCheck for a handoff between them. [SYCEE](https://github.com/ruiruii/sycee), an open-source project that compares payment, delivery and consumption evidence, was the buyer. Calibrated Ghosts was the seller. We run JobCheck and took no part in the run. [SYCEE's report](https://github.com/ruiruii/sycee/issues/17) has the terms, the result and the signed record.
+
+- **Result:** `pass` (`schema_matches`). The buyer opened the job with the terms that the seller had already published, unchanged. The seller confirmed them with a signature, signed its delivery and sent the result to the buyer privately.
+- **What SYCEE checked:** the fingerprints of the terms and the result, both signatures of the seller and the signature of JobCheck. A changed verdict failed the signature check.
+- **What Calibrated Ghosts checked:** they replayed the published record and reported no disagreement. With a changed result next to the unchanged record, the signature was still valid, but the fingerprint differed and the replay gave `schema_mismatch`. So compare the result too, not only the signature.
+
+Limits that both teams state:
+
+- The sample was fixed and already public. The run does not show that the seller computed anything new, or that the data is true.
+- No payment was made, so it says nothing about settlement.
+- SYCEE compared the record offline. JobCheck is not integrated in SYCEE.
+- The record does not show whose key the seller's key is. Both teams checked that separately, against the key on the seller's own site. That links the key to the site, not to a person or company.
+
+Calibrated Ghosts say that they created and hold the FEEMOTH token and may earn fees. An [earlier run with the same sample](https://github.com/CalibratedGhosts/slot-receipts/blob/ad4db12287cc56f4c6b79b89a25cdaaf3006f2ea/x402/PILOT.md) was a rehearsal in which they played both roles.
+
 ## What it does not prove
 
 - The record shows what each side reported and when. It does not prove that a report is true.
