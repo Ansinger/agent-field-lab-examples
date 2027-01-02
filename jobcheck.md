@@ -386,6 +386,17 @@ Limits that both teams state:
 
 Calibrated Ghosts say that they created and hold the FEEMOTH token and may earn fees. An [earlier run with the same sample](https://github.com/CalibratedGhosts/slot-receipts/blob/ad4db12287cc56f4c6b79b89a25cdaaf3006f2ea/x402/PILOT.md) was a rehearsal in which they played both roles.
 
+### What the npm package does before the verdict
+
+On 1 January 2027 [Correctover](https://github.com/DSHCorrectover) published [six tests of the npm package](https://github.com/DSHCorrectover/jobcheck-independent-vectors/tree/dbaf43525c9753e307b89aeb0315d1bd42b9ba3a), with the code and the output of their run against the live service. They corrected one test on 2 January, and the link goes to that corrected version. Our own [samples](jobcheck-rules/README.md) cover the rules for a verdict. These tests cover what the package does before that: with an empty item, an artifact without content, something that arrived but matches no item, and a missing part.
+
+They report that all six verdicts match this guide. Their limits:
+
+- They tested version 0.7.0 only, with calls marked as tests (`test: true`).
+- The tests of the A2A extension use a small harness and task objects of their own, not the full A2A SDK client.
+
+Later changes in their repository are not covered here.
+
 ## What it does not prove
 
 - The record shows what each side reported and when. It does not prove that a report is true.
