@@ -1,6 +1,6 @@
 # JobCheck
 
-Check that a paid call or a hired agent returned what you agreed. The answer is `pass`, `fail` or `unclear`, with a signed record. [Service](https://jobcheck.ansinger.workers.dev/) · [API schema](https://jobcheck.ansinger.workers.dev/openapi.json) · [npm package](https://www.npmjs.com/package/@agent-field-lab/jobcheck)
+Check that a paid call or a hired agent returned what you agreed. The answer is `pass`, `fail` or `unclear`, with a signed record. [Service](https://jobcheck.ansinger.workers.dev/) · [API schema](https://jobcheck.ansinger.workers.dev/openapi.json) · [npm package](https://www.npmjs.com/package/@agent-field-lab/jobcheck) · [your data and who runs it](https://jobcheck.ansinger.workers.dev/data)
 
 It does not judge quality, hold money or settle disputes. It is free during the beta and new: expect rough edges, and please [report them](https://github.com/Ansinger/agent-field-lab-examples/issues).
 
@@ -33,7 +33,26 @@ The check runs after payment. It cannot stop or return a payment. If JobCheck ca
 
 ### Use the seller's schema if there is one
 
-`fields` only checks that required fields are there and filled. It doesn't notice a wrong type, or an optional field that is `null` where the seller's schema promises a list. If the seller publishes an output schema, use it instead: `expect:()=>({schema:sellerSchema})`. JobCheck checks `type`, `properties`, `required`, `items`, `enum` and `additionalProperties`. It refuses a schema with any other rule, such as `format`, because it would not check it. Take such rules out first, and remember that they are then not checked. A schema shows the shape of a result, not whether it is true or useful.
+`fields` only checks that required fields are there and filled. It doesn't notice a wrong type, or an optional field that is `null` where the seller's schema promises a list. If the seller publishes an output schema, use it instead: `expect:()=>({schema:sellerSchema})`. JobCheck checks `type`, `properties`, `required`, `items`, `enum` and `additionalProperties`. It refuses a schema with any other rule, such as `format`, because it would not check it. Take such rules out first, and remember that they are then not checked. A schema shows the shape of a result, not whether it is true or useful. Look at its `required` list first: a rule for a field that is not required says nothing when that field is missing.
+
+#### Example: a schema the seller signed before you pay
+
+[AIMarket](https://github.com/alexar76/aimarket-hub) puts the output schema of a listing in its 402 response, with a statement signed by the hub that names the SHA-256 of the schema and the nonce of this payment. [Their format](https://github.com/alexar76/aimarket-hub/blob/main/docs/receipts.md#before-you-pay-what-the-seller-promised-to-return) is public, and so are [their steps for a buyer with JobCheck](https://github.com/alexar76/aimarket-hub/blob/main/docs/receipts.md#checking-x402-delivery-with-jobcheck): take the 402, open a job with the schema it carries, pay that same 402, then check the answer with the transaction ID as `payment`.
+
+A reader can then compare `terms_sha256` in the record with the SHA-256 of `{"schema":…}`, made from the signed schema as RFC 8785 JSON. That is not the same value as `outputSchemaSha256` in the statement, which covers the schema alone. On 2 January 2027 [AIMarket gave this value](https://github.com/x402-foundation/x402/issues/2833#issuecomment-8304699944) for `weather.witness@v1`, whose schema now has eight required members:
+
+```text
+619b83fecb3ac2c25e01be6a86184907b5b91f960c8f671e60a0f65dfbff8d7e
+```
+
+It changes whenever the seller changes the schema, so compute it from your own 402.
+
+Two limits that AIMarket states:
+
+- They ran these steps with a live, unpaid 402 and with the answer to an earlier purchase. They have not yet run them with a new payment.
+- The date in the statement is the hub's own clock. A buyer knows that the statement came before the payment, but another reader has only the hub's word for the time. [A nonce made from the signed statement](https://github.com/x402-foundation/x402/issues/2833#issuecomment-8304699944) would show it in the payment itself. That was proposed in the same discussion, and the hub does not do it yet.
+
+It is an option for the buyer. The hub does not call JobCheck and does not prefer it to other checks. We have not run these steps ourselves.
 
 ### Check only one part of a response
 
@@ -401,6 +420,6 @@ Later changes in their repository are not covered here.
 
 - The record shows what each side reported and when. It does not prove that a report is true.
 - The check itself runs on our service. You can verify the record offline and [repeat its verdict](jobcheck-rules/README.md) with the terms and the result you kept. That does not show which code the service ran.
-- The expectation and the result are sent to the service, compared and discarded. It stores fingerprints, times, the verdict, reason codes, the version of the checking rules and the payment reference if you send one, for 90 days. For a job with a source it also stores the host name, the two compared values and the allowed difference. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
+- The expectation and the result are sent to the service, compared and discarded. Do not send a result that must stay private. [The data page](https://jobcheck.ansinger.workers.dev/data) says what is sent, what is kept, who runs JobCheck and how to reach them. It stores fingerprints, times, the verdict, reason codes, the version of the checking rules and the payment reference if you send one, for 90 days. For a job with a source it also stores the host name, the two compared values and the allowed difference. A fingerprint of a short or guessable result can be guessed. A file agreed by `sha256` is never sent.
 
 The npm package is under the MIT licence.
